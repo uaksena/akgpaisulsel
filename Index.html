@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AKG-PAI Sulsel 2026 | Asesmen Kompetensi Guru PAI Sulawesi Selatan</title>
+  <!-- Memuat Tailwind CSS, Chart.js, & Font Plus Jakarta Sans -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+      background-color: #f4f7f5; 
+      color: #102a22; 
+    }
+    .kemenag-header-gradient { 
+      background: linear-gradient(125deg, #063d28 0%, #0b5a3c 55%, #114232 100%); 
+    }
+    .hero-surface {
+      background: linear-gradient(135deg, #063825 0%, #0b583b 60%, #134e3a 100%);
+      background-image: radial-gradient(rgba(245, 196, 67, 0.16) 1px, transparent 1px), linear-gradient(135deg, #063825 0%, #0b583b 60%, #134e3a 100%);
+      background-size: 24px 24px, cover;
+    }
+    .sticky-col { 
+      position: sticky; 
+      left: 0; 
+      z-index: 10; 
+      background: #ffffff; 
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; font-size: 10pt; }
+      .print-full { width: 100% !important; max-width: 100% !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NOTIFIKASI BANNER KUSTOM (PENGGANTI ALERT) -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- MODAL KONFIRMASI KUSTOM (PENGGANTI CONFIRM) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">!</div>
+        <h3 class="font-bold text-base text-slate-900">Konfirmasi Kontrol Mutu</h3>
+      </div>
+      <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Periksa Kembali</button>
+        <button id="confirm-ok" class="px-5 py-2 rounded-xl navy-gradient text-white text-xs font-bold hover:opacity-95">Ya, Tetap Kirim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER INSTANSI & NAVIGASI UTAMA -->
+  <header class="kemenag-header-gradient text-white shadow-lg border-b-2 border-amber-400/70 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col xl:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-12 h-12 rounded-xl bg-white p-1 shadow-md border-2 border-amber-400 flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="Logo Kemenag LKB.png" alt="Logo Kementerian Agama" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='https://placehold.co/96x96/063825/f5c443?text=PAI';" />
+        </div>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold">Kanwil Kemenag Prov. Sulawesi Selatan</p>
+          <h1 class="text-base md:text-lg font-extrabold tracking-tight text-white leading-snug">Program Asesmen Kompetensi Guru PAI (AKG-PAI)</h1>
+          <p class="text-[11px] text-emerald-100">Bidang Pendidikan Agama Islam (PAIS) • Tahun Anggaran 2026</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 bg-black/25 p-1 rounded-xl border border-white/15 w-full xl:w-auto justify-center">
+        <button onclick="switchTab('home')" id="tab-home" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 transition">
+          Home
+        </button>
+        <button onclick="switchTab('guide')" id="tab-guide" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
+          Panduan Pengisian
+        </button>
+        <button onclick="handleFormNavClick()" id="tab-form" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
+          Isi Instrumen
+        </button>
+        <button onclick="switchTab('matrix')" id="tab-matrix" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
+          Matriks & Validasi
+        </button>
+        <button onclick="openAuthModal('login')" id="btn-header-auth" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition">
+          Login
+        </button>
+        <button onclick="openAuthModal('register')" id="btn-header-register" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-white transition">
+          Register
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== HALAMAN 0: HOME / BERANDA ==================== -->
+    <section id="view-home" class="space-y-8">
+
+      <!-- SECTION 1: HERO & RINGKASAN PROGRAM -->
+      <div class="hero-surface rounded-3xl text-white p-6 md:p-10 shadow-xl border border-emerald-950">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-white p-1 border-2 border-amber-400 shadow-sm shrink-0">
+                <img src="Logo Kemenag LKB.png" alt="Logo Kementerian Agama RI" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='https://placehold.co/96x96/063825/f5c443?text=PAI';" />
+              </div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">
+                Bidang PAIS Kanwil Kemenag Prov. Sulsel • TA 2026
+              </span>
+            </div>
+            <h2 class="text-2xl md:text-4xl font-extrabold leading-tight tracking-tight text-white">
+              Pemetaan Kompetensi & Tindak Lanjut Pembinaan Guru PAI Sulawesi Selatan
+            </h2>
+            <p class="text-sm text-emerald-50 leading-relaxed max-w-2xl">
+              Asesmen mandiri terukur berbasis skala penilaian 1–4 pada 6 aspek kompetensi dan 24 indikator utama (tanpa unggahan portofolio fisik), divalidasi oleh Pengawas PAI sebagai pijakan Analisis Kebutuhan Pelatihan (TNA) di 24 Kabupaten/Kota. Silakan <strong>Login</strong> atau <strong>Register</strong> terlebih dahulu untuk mengisi instrumen atau mengelola matriks.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openAuthModal('login')" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
+                Login Akun →
+              </button>
+              <button onclick="openAuthModal('register')" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-300/40 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+                Register Akun Baru
+              </button>
+              <button onclick="switchTab('guide')" class="px-5 py-3 rounded-xl bg-slate-950/55 hover:bg-slate-950/75 border border-white/25 text-white font-bold text-xs sm:text-sm transition">
+                Panduan Pengisian
+              </button>
+            </div>
+          </div>
+
+          <!-- KARTU METRIK KUNCI INSTRUMEN -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+            <div class="bg-slate-950/60 backdrop-blur-md border border-amber-300/30 rounded-2xl p-4">
+              <div class="text-2xl md:text-3xl font-extrabold text-amber-300">6 Aspek</div>
+              <div class="text-xs text-emerald-50 mt-1 leading-relaxed">Pedagogik, Profesional, Kepribadian, Sosial, Spiritual & Kepemimpinan</div>
+            </div>
+            <div class="bg-slate-950/60 backdrop-blur-md border border-emerald-300/30 rounded-2xl p-4">
+              <div class="text-2xl md:text-3xl font-extrabold text-emerald-300">24 Butir</div>
+              <div class="text-xs text-emerald-50 mt-1 leading-relaxed">Indikator utama skala 1–4 termasuk syarat khusus BTQ (PR-02)</div>
+            </div>
+            <div class="bg-slate-950/60 backdrop-blur-md border border-white/20 rounded-2xl p-4">
+              <div class="text-2xl md:text-3xl font-extrabold text-white">4 Klaster</div>
+              <div class="text-xs text-emerald-50 mt-1 leading-relaxed">Utama, Madya, Pratama & Dasar untuk pembinaan berjenjang</div>
+            </div>
+            <div class="bg-slate-950/60 backdrop-blur-md border border-amber-300/30 rounded-2xl p-4">
+              <div class="text-2xl md:text-3xl font-extrabold text-amber-200">24 Kab/Kota</div>
+              <div class="text-xs text-emerald-50 mt-1 leading-relaxed">Sasaran GPAI jenjang TK, SD, SMP & SMA/SMK se-Sulawesi Selatan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: TENTANG INSTRUMEN & TUJUAN PROGRAM -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-md">Tentang Instrumen</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Mengapa Asesmen Ini Diselenggarakan?</h3>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Selama ini program peningkatan kompetensi Guru PAI kerap berjalan seragam karena belum tersedianya peta mutu individual yang terukur secara objektif. Instrumen ini dirancang ringkas tanpa membebani guru dengan pengumpulan berkas fisik, namun tetap menjaga akurasi melalui kalibrasi dan validasi Pengawas PAI.
+          </p>
+          <div class="pt-2 grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
+              <div class="font-extrabold text-emerald-950">4 Pilar Gerakan</div>
+              <div class="text-slate-700 mt-0.5">Mutu, Moderasi, Literasi & Digitalisasi</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+              <div class="font-extrabold text-amber-950">Fokus Pembinaan</div>
+              <div class="text-slate-700 mt-0.5">Bukan penilaian kinerja atau sanksi kepegawaian</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-950 bg-amber-200 px-2.5 py-1 rounded-md">Tujuan Strategis</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Empat Tujuan Utama AKG-PAI Sulsel</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-800 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span class="text-slate-700"><strong class="text-slate-900">Memetakan Profil Kompetensi GPAI:</strong> Memperoleh data terverifikasi pada 6 aspek kompetensi di seluruh kabupaten/kota.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-800 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span class="text-slate-700"><strong class="text-slate-900">Mengukur Kesiapan Transformasi:</strong> Menilai Kurikulum Merdeka, <em>deep learning</em>, literasi-numerasi, AI etis, BTQ, ekoteologi, moderasi beragama &amp; anti-perundungan.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-800 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span class="text-slate-700"><strong class="text-slate-900">Menyusun Peta Jalan TNA:</strong> Menentukan diklat, klinik BTQ, dan pendampingan teknis sesuai kesenjangan wilayah.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-800 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <span class="text-slate-700"><strong class="text-slate-900">Menjaring Duta Inovasi:</strong> Mengidentifikasi GPAI unggul (Klaster Utama) sebagai mentor sebaya KKG/MGMP.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SECTION 3: 4 TAHAPAN PELAKSANAAN PROGRAM -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-md">Tahapan Pelaksanaan</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1">Alur Empat Tahap Program AKG-PAI 2026</h3>
+          </div>
+          <button onclick="switchTab('guide')" class="text-xs font-extrabold text-emerald-800 hover:underline">Lihat Panduan Lengkap →</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase text-emerald-900">Tahap 1 • Persiapan &amp; Bimtek</div>
+            <div class="font-bold text-sm text-slate-900">Sosialisasi &amp; Kalibrasi</div>
+            <p class="text-slate-700 leading-relaxed">Sosialisasi pedoman program dan penyamaan persepsi skor 1–4 kepada Kasi PAIS, Pengawas PAI, dan pengurus KKG/MGMP.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase text-emerald-900">Tahap 2 • Asesmen Mandiri</div>
+            <div class="font-bold text-sm text-slate-900">Pengisian Instrumen Guru</div>
+            <p class="text-slate-700 leading-relaxed">GPAI mengisi identitas, menilai diri pada 24 indikator (skala 1–4), serta mengusulkan diklat prioritas dan rencana penerapan.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase text-emerald-900">Tahap 3 • Penjaminan Mutu</div>
+            <div class="font-bold text-sm text-slate-900">Validasi Pengawas PAI</div>
+            <p class="text-slate-700 leading-relaxed">Pengawas memvalidasi kewajaran skor, melakukan cek lisan BTQ (PR-02), mencatat alasan bila selisih &gt; 1 poin, dan menetapkan skor akhir.</p>
+          </div>
+          <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/50 space-y-1.5">
+            <div class="text-[11px] font-extrabold uppercase text-amber-900">Tahap 4 • Tindak Lanjut (TNA)</div>
+            <div class="font-bold text-sm text-slate-900">Klasterisasi &amp; Pembinaan</div>
+            <p class="text-slate-700 leading-relaxed">Penetapan 4 klaster (Utama, Madya, Pratama, Dasar), penyusunan <em>policy brief</em>, dan pelaksanaan diklat/pendampingan terarah.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: GRAFIK REKAPITULASI & INFORMASI PENTING -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-md">Rekapitulasi &amp; Analitik</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1">Grafik Pemetaan &amp; Kebijakan Penilaian</h3>
+          </div>
+          <button onclick="refreshHomeCharts()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
+            ↻ Muat Ulang Grafik
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- GRAFIK 1: DISTRIBUSI KLASTER -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Distribusi Klaster Kompetensi GPAI</h4>
+            <p class="text-[11px] text-slate-600 mb-4">Komposisi peserta berdasarkan nilai akhir (0–100) &amp; syarat BTQ</p>
+            <div class="h-60 relative">
+              <canvas id="chart-klaster"></canvas>
+            </div>
+          </div>
+
+          <!-- GRAFIK 2: RATA-RATA SKOR 6 ASPEK -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h4 class="font-bold text-sm text-slate-900 mb-1">Rata-Rata Capaian per Aspek Kompetensi (Skala 0–100)</h4>
+            <p class="text-[11px] text-slate-600 mb-4">Gambaran profil kekuatan dan kesenjangan kompetensi pada 6 aspek utama</p>
+            <div class="h-60 relative">
+              <canvas id="chart-aspek"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFORMASI PENTING / KETENTUAN KLASTER -->
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          <div class="bg-white/80 p-3.5 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-emerald-900">Klaster Utama (86–100)</div>
+            <p class="text-slate-700 mt-1 leading-relaxed">Setiap aspek ≥ 75 dan BTQ (PR-02) minimal skor 3. Diarahkan sebagai Duta Inovasi &amp; Fasilitator Wilayah.</p>
+          </div>
+          <div class="bg-white/80 p-3.5 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-blue-900">Klaster Madya (71–85)</div>
+            <p class="text-slate-700 mt-1 leading-relaxed">Setiap aspek ≥ 65 dan BTQ (PR-02) minimal skor 3. Diarahkan pada pengayaan PTK, publikasi &amp; kolaborasi.</p>
+          </div>
+          <div class="bg-white/80 p-3.5 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-amber-950">Klaster Pratama (56–70)</div>
+            <p class="text-slate-700 mt-1 leading-relaxed">Pelatihan terstruktur pada indikator bernilai skor 1–2 dengan pendampingan fasilitator wilayah.</p>
+          </div>
+          <div class="bg-white/80 p-3.5 rounded-xl border border-amber-200">
+            <div class="font-extrabold text-rose-900">Klaster Dasar (≤ 55)</div>
+            <p class="text-slate-700 mt-1 leading-relaxed">Atau skor BTQ (PR-02) = 1. Wajib mengikuti matrikulasi, tahsin Al-Qur'an, dan pendampingan intensif.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== HALAMAN PANDUAN PENGISIAN ==================== -->
+    <section id="view-guide" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-md">Menu Panduan Pengisian</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1">Petunjuk Teknis Pengisian Instrumen &amp; Validasi</h2>
+          </div>
+          <button onclick="handleFormNavClick()" class="px-5 py-2.5 rounded-xl kemenag-header-gradient text-white text-xs font-bold hover:opacity-95 transition">
+            Lanjut ke Instrumen Guru →
+          </button>
+        </div>
+
+        <!-- RUBRIK SKALA 1 - 4 -->
+        <div class="space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">1. Skala Penilaian Mandiri (1 sampai 4)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-4 rounded-xl border border-rose-200 bg-rose-50">
+              <div class="font-extrabold text-rose-900 text-sm">Skor 1 • Belum Tampak</div>
+              <p class="text-slate-700 mt-1.5 leading-relaxed">Guru belum mampu atau belum pernah menerapkan indikator dalam praktik pembelajaran/pembinaan; membutuhkan pembinaan intensif.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50">
+              <div class="font-extrabold text-amber-950 text-sm">Skor 2 • Mulai Berkembang</div>
+              <p class="text-slate-700 mt-1.5 leading-relaxed">Guru mampu menerapkan sebagian indikator atau belum konsisten; membutuhkan pendampingan dan penguatan teknis.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
+              <div class="font-extrabold text-emerald-900 text-sm">Skor 3 • Cakap</div>
+              <p class="text-slate-700 mt-1.5 leading-relaxed">Guru mampu menerapkan indikator secara mandiri dan konsisten sesuai standar (standar minimum pencapaian).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-sky-200 bg-sky-50">
+              <div class="font-extrabold text-sky-900 text-sm">Skor 4 • Sangat Cakap</div>
+              <p class="text-slate-700 mt-1.5 leading-relaxed">Guru menerapkan indikator secara konsisten dan inovatif, serta mampu membimbing/menginspirasi rekan sejawat.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LANGKAH PENGISIAN BAGI GURU -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 text-xs sm:text-sm">
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <h4 class="font-extrabold text-slate-900 text-base">2. Tata Cara Pengisian Bagi Guru PAI</h4>
+            <ol class="list-decimal pl-5 space-y-2 text-slate-700">
+              <li><strong class="text-slate-900">Login / Register Akun:</strong> Masuk atau daftar terlebih dahulu dengan peran <em>Guru PAI</em> sebelum mengakses formulir instrumen.</li>
+              <li><strong class="text-slate-900">Halaman 1 (Identitas):</strong> Lengkapi data kepegawaian, satuan pendidikan, kabupaten/kota, serta nama/NIP Pengawas PAI pembina.</li>
+              <li><strong class="text-slate-900">Halaman 2–7 (6 Aspek Kompetensi):</strong> Isi 24 indikator per halaman aspek. Gunakan <strong>Panel Kotak Nomor 1–24</strong> di sisi kanan untuk memantau nomor yang sudah hijau (selesai) dan melompat cepat ke nomor tertentu.</li>
+              <li><strong class="text-slate-900">Halaman 8 (Usulan Diklat):</strong> Pilih maksimal 5 program diklat yang paling dibutuhkan beserta target capaian dan rencana penerapan.</li>
+            </ol>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <h4 class="font-extrabold text-slate-900 text-base">3. Ketentuan Validasi &amp; Matriks TNA</h4>
+            <ul class="list-disc pl-5 space-y-2 text-slate-700">
+              <li><strong class="text-slate-900">Peran Pengguna:</strong> <em>Guru PAI</em> mengisi asesmen mandiri; <em>Pengawas PAI</em> memvalidasi skor; <em>Admin</em> &amp; <em>Admin PAIS Kanwil</em> memantau rekapitulasi dan matriks TNA.</li>
+              <li><strong class="text-slate-900">Catatan Selisih &gt; 1 Poin:</strong> Setiap perubahan skor lebih dari 1 poin wajib disertai alasan singkat pada catatan validasi.</li>
+              <li><strong class="text-slate-900">Verifikasi BTQ (PR-02):</strong> Pengawas dapat melakukan pengecekan lisan singkat baca tulis Al-Qur'an bagi peserta yang mengklaim skor 3–4.</li>
+              <li><strong class="text-slate-900">Matriks Pelatihan Otomatis:</strong> Indikator bernilai 1 (Prioritas I) dan 2 (Prioritas II) serta usulan diklat guru otomatis tersusun dalam matriks wilayah.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: FORMULIR INSTRUMEN GURU (MULTI-STEP WIZARD) ==================== -->
+    <section id="view-form" class="hidden space-y-6">
+
+      <!-- BAR SESI GURU PAI AKTIF -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="text-xs">
+          <span class="font-extrabold text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-md mr-2" id="form-session-role">Guru PAI</span>
+          <strong class="text-slate-900" id="form-session-user">-</strong>
+          <span class="text-slate-600 ml-1" id="form-session-wilayah"></span>
+        </div>
+        <button onclick="logoutSession()" class="px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs font-bold transition">
+          Keluar Akun
+        </button>
+      </div>
+
+      <!-- STEPPER HEADER (8 HALAMAN) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 no-print">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2.5">
+          <span id="step-label-title">Langkah 1 dari 8: Identitas Peserta</span>
+          <span id="step-progress-pct" class="text-emerald-700">Progres Indikator: 0 / 24 (0%)</span>
+        </div>
+        <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" id="wizard-step-pills"></div>
+      </div>
+
+      <!-- TATA LETAK UTAMA: KONTEN HALAMAN (KIRI) + NAVIGASI KOTAK NOMOR 1-24 (KANAN) -->
+      <div id="wizard-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- KOLOM KIRI: HALAMAN AKTIF (8 COL) -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- PAGE 0: BAGIAN A - IDENTITAS -->
+          <div id="wizard-page-0" class="wizard-page bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="border-b border-slate-100 pb-4 mb-5 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">Halaman 1 • Bagian A</span>
+                <h2 class="text-lg font-bold text-slate-800 mt-1">Identitas Peserta Asesmen & Validator</h2>
+              </div>
+              <span class="text-xs text-slate-500">Tanpa Portofolio Bukti Fisik</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">1. Nama Lengkap & Gelar *</label>
+                <input type="text" id="f-nama" required placeholder="Contoh: Dr. Ahmad Fauzi, S.Pd.I., M.Pd." class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">2. NIP / NUPTK / PegID / NPK *</label>
+                <input type="text" id="f-nip" required placeholder="Nomor identitas kepegawaian" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">3. NIK (Opsional / Terlindungi)</label>
+                <input type="text" id="f-nik" placeholder="16 digit NIK" class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-600 outline-none">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">4. Tempat, Tanggal Lahir *</label>
+                <input type="text" id="f-ttl" placeholder="Makassar, 12 Mei 1985" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">5. Pendidikan Terakhir & Prodi *</label>
+                <input type="text" id="f-pendidikan" placeholder="S1 Pendidikan Agama Islam" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">6. Status *</label>
+                  <select id="f-statusPeg" class="w-full border border-slate-300 rounded-xl px-2 py-2">
+                    <option value="PNS">PNS</option>
+                    <option value="PPPK">PPPK</option>
+                    <option value="Non-ASN">Non-ASN</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Golongan/Jabatan</label>
+                  <input type="text" id="f-golongan" placeholder="III/c / Ahli Muda" class="w-full border border-slate-300 rounded-xl px-2 py-2">
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">7. Status Sertifikasi (NRG)</label>
+                <input type="text" id="f-nrg" placeholder="No. NRG atau 'Belum Sertifikasi'" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">8. Nama Satuan Pendidikan & NPSN *</label>
+                <input type="text" id="f-sekolah" required placeholder="SMPN 1 Makassar (40312345)" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">9. Jenjang *</label>
+                  <select id="f-jenjang" class="w-full border border-slate-300 rounded-xl px-2 py-2">
+                    <option value="TK">TK</option>
+                    <option value="SD">SD</option>
+                    <option value="SMP" selected>SMP</option>
+                    <option value="SMA/SMK">SMA/SMK</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Status Sekolah</label>
+                  <select id="f-statusSekolah" class="w-full border border-slate-300 rounded-xl px-2 py-2">
+                    <option value="Negeri">Negeri</option>
+                    <option value="Swasta">Swasta</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">10. Kabupaten / Kota (Sulsel) *</label>
+                <select id="f-kabKota" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-medium"></select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">11. Nomor HP / WhatsApp *</label>
+                <input type="text" id="f-noWa" required placeholder="0812xxxxxxxx" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Email Aktif</label>
+                <input type="email" id="f-email" placeholder="guru@email.com" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">12. Nama Pengawas PAI (Validator) *</label>
+                <input type="text" id="f-namaPengawas" required placeholder="Nama lengkap Pengawas PAI" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">NIP Pengawas PAI</label>
+                <input type="text" id="f-nipPengawas" placeholder="NIP Pengawas" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              </div>
+            </div>
+          </div>
+
+          <!-- PAGES 1 TO 6: MASING-MASING 1 HALAMAN PER ASPEK KOMPETENSI -->
+          <div id="kompetensi-pages-wrapper"></div>
+
+          <!-- PAGE 7: BAGIAN D - USULAN DIKLAT & RENCANA PENERAPAN -->
+          <div id="wizard-page-7" class="wizard-page hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+            <div class="border-b border-slate-100 pb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">Halaman 8 • Bagian D</span>
+              <h2 class="text-lg font-bold text-slate-800 mt-1">Usulan Diklat, Pelatihan & Preferensi Pelaksanaan</h2>
+              <p class="text-xs text-slate-500 mt-1">Pilih maksimal 5 program yang paling dibutuhkan (tidak memengaruhi skor, namun akan dipetakan ke dalam Matriks Kebutuhan Pelatihan).</p>
+            </div>
+
+            <div id="diklat-options-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-slate-100 text-sm">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">D.3 Target Capaian & Rencana Penerapan</label>
+                <textarea id="f-rencanaD3" rows="3" placeholder="Tuliskan apa yang ingin dicapai dan rencana penerapan di sekolah/KKG..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">D.4 Preferensi Bentuk & Waktu</label>
+                <select id="f-prefBentuk" class="w-full border border-slate-300 rounded-xl p-2 mb-2">
+                  <option value="Campuran (Blended)">Campuran Daring & Tatap Muka</option>
+                  <option value="Tatap Muka">Tatap Muka</option>
+                  <option value="Daring">Daring (Online)</option>
+                  <option value="Pertemuan KKG/MGMP">Pertemuan KKG/MGMP</option>
+                  <option value="Klinik/Talaqqi Tahsin">Klinik / Talaqqi Tahsin</option>
+                </select>
+                <select id="f-prefWaktu" class="w-full border border-slate-300 rounded-xl p-2">
+                  <option value="Hari Kerja">Hari Kerja</option>
+                  <option value="Akhir Pekan">Akhir Pekan</option>
+                  <option value="Masa Libur Sekolah">Masa Libur Sekolah</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Lokasi & Kesediaan Berbagi</label>
+                <select id="f-prefLokasi" class="w-full border border-slate-300 rounded-xl p-2 mb-2">
+                  <option value="Ibu Kota Kabupaten/Kota">Di Ibu Kota Kabupaten/Kota</option>
+                  <option value="Kecamatan">Di Kecamatan Saya</option>
+                  <option value="Makassar">Di Makassar (Kanwil/BDK)</option>
+                  <option value="Daring dari Rumah/Sekolah">Daring dari Rumah/Sekolah</option>
+                </select>
+                <select id="f-mentor" class="w-full border border-slate-300 rounded-xl p-2">
+                  <option value="Bersedia menjadi mentor">Bersedia menjadi mentor/narasumber</option>
+                  <option value="Belum bersedia">Belum bersedia</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOMBOL NAVIGASI BAWAH (SEBELUMNYA / SELANJUTNYA / KIRIM) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center justify-between gap-3 no-print">
+            <button onclick="prevWizardPage()" id="btn-prev-page" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 disabled:opacity-40 transition">
+              ← Sebelumnya
+            </button>
+            <span id="bottom-page-indicator" class="text-xs font-semibold text-slate-500">Halaman 1 / 8</span>
+            <button onclick="nextWizardPage()" id="btn-next-page" class="px-6 py-2.5 rounded-xl kemenag-header-gradient text-white font-bold text-xs shadow-sm hover:opacity-95 transition">
+              Selanjutnya →
+            </button>
+            <button onclick="submitAsesmen()" id="btn-submit" class="hidden px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition">
+              ✓ Kirim Asesmen &amp; Lihat Hasil
+            </button>
+          </div>
+
+        </div>
+
+        <!-- KOLOM KANAN: PANEL NAVIGASI KOTAK NOMOR 1 - 24 (4 COL) -->
+        <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 no-print">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <h3 class="font-bold text-sm text-slate-900">Navigasi Nomor Indikator</h3>
+                <p class="text-[11px] text-slate-500">Klik nomor untuk lompat langsung ke aspek terkait</p>
+              </div>
+              <span id="nav-counter-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 font-extrabold text-xs">
+                0/24
+              </span>
+            </div>
+
+            <!-- KETERANGAN WARNA KOTAK -->
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span>
+                <span>Selesai Diisi</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                <span>Belum Diisi</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded ring-2 ring-amber-500 bg-white inline-block"></span>
+                <span>Halaman Aktif</span>
+              </div>
+            </div>
+
+            <!-- GRID KOTAK NOMOR PER ASPEK KOMPETENSI -->
+            <div id="number-nav-grid" class="space-y-3"></div>
+
+            <!-- PINTASAN HALAMAN IDENTITAS & DIKLAT -->
+            <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
+              <button onclick="goToWizardPage(0)" id="shortcut-page-0" class="py-2 px-3 rounded-xl border text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                Bagian A: Identitas
+              </button>
+              <button onclick="goToWizardPage(7)" id="shortcut-page-7" class="py-2 px-3 rounded-xl border text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                Bagian D: Diklat
+              </button>
+            </div>
+          </div>
+
+          <!-- PANDUAN RUBRIK SKALA RINGKAS -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 text-xs space-y-2">
+            <div class="font-bold text-amber-300">Panduan Skala Penilaian 1–4:</div>
+            <p><strong class="text-rose-300">1 (Belum Tampak):</strong> Belum mampu / butuh pembinaan intensif.</p>
+            <p><strong class="text-amber-300">2 (Mulai Berkembang):</strong> Mampu sebagian / butuh pendampingan.</p>
+            <p><strong class="text-emerald-300">3 (Cakap):</strong> Mampu mandiri & konsisten sesuai standar.</p>
+            <p><strong class="text-sky-300">4 (Sangat Cakap):</strong> Inovatif & mampu membimbing guru lain.</p>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- KARTU HASIL & RENCANA TINDAK LANJUT (MUNCUL SETELAH SUBMIT) -->
+      <div id="result-card" class="hidden bg-white rounded-2xl shadow-md border-2 border-emerald-600 p-6 print-full">
+        <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md">Hasil Pemetaan Pra-Validasi</span>
+            <h3 id="res-nama" class="text-xl font-extrabold text-slate-900 mt-1"></h3>
+            <p id="res-meta" class="text-xs text-slate-600"></p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500">Nilai Akhir / Klaster</div>
+            <div id="res-nilai" class="text-3xl font-extrabold text-emerald-700"></div>
+            <div id="res-klaster" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-amber-300"></div>
+          </div>
+        </div>
+        <div id="res-aspek-grid" class="grid grid-cols-2 md:grid-cols-6 gap-3 my-4 text-center text-xs"></div>
+        <div class="mt-4">
+          <h4 class="font-bold text-sm text-slate-800 mb-2">Rekomendasi Program Tindak Lanjut (Matriks Individu):</h4>
+          <div id="res-rtl-list" class="space-y-1.5 text-xs"></div>
+        </div>
+        <div class="mt-5 flex flex-wrap justify-end gap-2 no-print">
+          <button onclick="switchTab('matrix')" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">
+            Lihat di Matriks Wilayah →
+          </button>
+          <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">
+            Cetak Lembar Hasil & RTL (PDF A4)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MATRIKS PELATIHAN & VALIDASI ==================== -->
+    <section id="view-matrix" class="hidden space-y-6">
+      
+      <!-- PORTAL LOGIN, REGISTRASI & LUPA PASSWORD (4 PERAN: GURU PAI, PENGAWAS PAI, ADMIN, ADMIN PAIS KANWIL) -->
+      <div id="matrix-auth" class="max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="kemenag-header-gradient text-white px-6 py-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-white p-1 border-2 border-amber-400 shrink-0">
+            <img src="Logo Kemenag LKB.png" alt="Logo Kemenag" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='https://placehold.co/96x96/063825/f5c443?text=PAI';" />
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-white">Portal Login &amp; Register Pengguna AKG-PAI</h2>
+            <p class="text-xs text-emerald-100 mt-0.5">Peran: Guru PAI, Pengawas PAI, Admin, dan Admin PAIS Kanwil</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs font-bold">
+          <button onclick="switchAuthPanel('login')" id="auth-tab-login" class="py-3 text-emerald-900 border-b-2 border-emerald-700 bg-white">
+            Login
+          </button>
+          <button onclick="switchAuthPanel('register')" id="auth-tab-register" class="py-3 text-slate-600 hover:text-slate-900">
+            Register
+          </button>
+          <button onclick="switchAuthPanel('forgot')" id="auth-tab-forgot" class="py-3 text-slate-600 hover:text-slate-900">
+            Lupa Password
+          </button>
+        </div>
+
+        <!-- FORM LOGIN DENGAN PILIHAN 4 PERAN -->
+        <div id="panel-admin-login" class="p-6 space-y-4 text-sm">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1">Masuk Sebagai (Pilih Peran) *</label>
+            <select id="login-role" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 bg-slate-50 outline-none focus:ring-2 focus:ring-emerald-700">
+              <option value="Guru PAI">Guru PAI (Isi Instrumen Mandiri)</option>
+              <option value="Pengawas PAI">Pengawas PAI (Validasi Skor &amp; Cek BTQ)</option>
+              <option value="Admin">Admin (Rekapitulasi &amp; Matriks Wilayah)</option>
+              <option value="Admin PAIS Kanwil">Admin PAIS Kanwil (Super Admin Provinsi)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1">Username Akun *</label>
+            <input type="text" id="login-identifier" placeholder="Masukkan username akun Anda" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-700">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1">Password *</label>
+            <input type="password" id="login-password" placeholder="Masukkan password akun" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-700">
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-600">Masuk dengan akun yang telah terdaftar</span>
+            <button type="button" onclick="switchAuthPanel('forgot')" class="font-bold text-emerald-800 hover:underline">Lupa Password?</button>
+          </div>
+          <button onclick="loginAdmin()" id="btn-login-admin" class="w-full py-2.5 rounded-xl kemenag-header-gradient text-white font-bold text-sm hover:opacity-95 transition">
+            Masuk ke Sistem
+          </button>
+        </div>
+
+        <!-- FORM REGISTRASI AKUN BARU DENGAN PILIHAN 4 PERAN -->
+        <div id="panel-admin-register" class="hidden p-6 space-y-3.5 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Daftar Sebagai (Peran) *</label>
+              <select id="reg-role" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 bg-slate-50">
+                <option value="Guru PAI">Guru PAI</option>
+                <option value="Pengawas PAI">Pengawas PAI</option>
+                <option value="Admin">Admin</option>
+                <option value="Admin PAIS Kanwil">Admin PAIS Kanwil</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Username Akun *</label>
+              <input type="text" id="reg-username" placeholder="Contoh: guru_sulsel01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Nama Lengkap &amp; Gelar *</label>
+              <input type="text" id="reg-nama" placeholder="Nama lengkap pengguna" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">NIP / NUPTK / PegID *</label>
+              <input type="text" id="reg-nip" placeholder="Nomor identitas / NIP" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Email Resmi *</label>
+              <input type="email" id="reg-email" placeholder="nama@kemenag.go.id" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Wilayah Tugas (Kab./Kota) *</label>
+              <select id="reg-wilayah" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Password Baru (Min. 6 Karakter) *</label>
+              <input type="password" id="reg-password" placeholder="Buat password" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Konfirmasi Password *</label>
+              <input type="password" id="reg-password-confirm" placeholder="Ulangi password" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+          </div>
+
+          <button onclick="registerAdmin()" id="btn-register-admin" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition">
+            Daftar Akun Sekarang
+          </button>
+        </div>
+
+        <!-- FORM LUPA PASSWORD (RESET PASSWORD) -->
+        <div id="panel-admin-forgot" class="hidden p-6 space-y-3.5 text-sm">
+          <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            Masukkan <strong>Username</strong>, <strong>Email Resmi</strong>, dan <strong>NIP</strong> yang terdaftar untuk memverifikasi identitas dan menetapkan password baru.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username Akun *</label>
+              <input type="text" id="fp-username" placeholder="Username terdaftar" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NIP Terdaftar *</label>
+              <input type="text" id="fp-nip" placeholder="NIP 18 digit" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email Resmi Terdaftar *</label>
+            <input type="email" id="fp-email" placeholder="email@kemenag.go.id" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Password Baru (Min. 6 Karakter) *</label>
+              <input type="password" id="fp-new-password" placeholder="Password baru" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Password Baru *</label>
+              <input type="password" id="fp-confirm-password" placeholder="Ulangi password baru" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+            </div>
+          </div>
+          <button onclick="resetAdminPassword()" id="btn-reset-password" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+            Simpan Password Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- KONTEN MATRIKS TERBUKA -->
+      <div id="matrix-dashboard" class="hidden space-y-6">
+
+        <!-- BAR IDENTITAS SESI AKTIF & LOGOUT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs">
+            <span class="font-extrabold text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-md mr-2" id="active-admin-role">Pengguna</span>
+            <strong class="text-slate-900" id="active-admin-name">-</strong>
+            <span class="text-slate-600 ml-1" id="active-admin-wilayah"></span>
+          </div>
+          <button onclick="logoutSession()" class="px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs font-bold transition no-print">
+            Keluar (Logout)
+          </button>
+        </div>
+        
+        <!-- RINGKASAN KPI -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500">Total Responden</div>
+            <div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-emerald-700 font-semibold">Klaster Utama (Inovator)</div>
+            <div id="kpi-utama" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-blue-700 font-semibold">Klaster Madya</div>
+            <div id="kpi-madya" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-amber-700 font-semibold">Klaster Pratama</div>
+            <div id="kpi-pratama" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-rose-700 font-semibold">Klaster Dasar (Intensif)</div>
+            <div id="kpi-dasar" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- REKAPITULASI KEBUTUHAN PER JENIS PELATIHAN (TNA AGREGAT) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-800">Rekapitulasi Kebutuhan per Jenis Pelatihan (TNA Wilayah)</h3>
+              <p class="text-xs text-slate-500">Jumlah guru yang membutuhkan pelatihan berdasarkan skor indikator 1–2 maupun usulan mandiri.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+              <select id="filter-kabkota" onchange="renderFilteredMatrix()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50"></select>
+              <select id="filter-klaster" onchange="renderFilteredMatrix()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50">
+                <option value="ALL">Semua Klaster</option>
+                <option value="Klaster Utama">Klaster Utama</option>
+                <option value="Klaster Madya">Klaster Madya</option>
+                <option value="Klaster Pratama">Klaster Pratama</option>
+                <option value="Klaster Dasar">Klaster Dasar</option>
+              </select>
+              <button onclick="exportMatrixCSV()" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">
+                Unduh Matriks (.CSV / Excel)
+              </button>
+              <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">
+                Cetak Matriks PDF
+              </button>
+            </div>
+          </div>
+          <div id="tna-summary-bars" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+        <!-- TABEL MATRIKS DAFTAR NAMA GURU & JENIS PELATIHAN -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-full">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-bold text-slate-800">Matriks Daftar Nama Guru & Jenis Pelatihan Tindak Lanjut</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Keterangan sel: <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">P1 (Skor 1)</span> = Prioritas I | 
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">P2 (Skor 2)</span> = Prioritas II | 
+                <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">Usulan (D.1)</span> = Pilihan Guru
+              </p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse" id="matrix-table">
+              <thead class="bg-slate-900 text-white" id="matrix-thead"></thead>
+              <tbody class="divide-y divide-slate-200" id="matrix-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL VALIDASI PENGAWAS -->
+      <div id="modal-validasi" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-900" id="val-nama-guru">Validasi Skor Guru</h3>
+              <p class="text-xs text-slate-500" id="val-info-guru"></p>
+            </div>
+            <button onclick="closeModalValidasi()" class="text-slate-400 hover:text-slate-700 font-bold text-lg p-1">✕</button>
+          </div>
+          <div id="val-indikator-list" class="space-y-2 text-xs"></div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Validasi / Alasan Perubahan Skor / Verifikasi Lisan BTQ (PR-02):</label>
+            <textarea id="val-catatan" rows="2" class="w-full border border-slate-300 rounded-xl p-2 text-xs" placeholder="Wajib diisi jika selisih skor > 1 poin atau catatan cek bacaan Al-Qur'an..."></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModalValidasi()" class="px-4 py-2 rounded-xl border text-xs font-semibold hover:bg-slate-50">Batal</button>
+            <button onclick="submitValidation()" class="px-5 py-2 rounded-xl navy-gradient text-white text-xs font-bold">Simpan & Kunci Validasi</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-600 no-print">
+    Bidang Pendidikan Agama Islam (PAIS) Kanwil Kemenag Prov. Sulawesi Selatan • Copyright © uaksena 2026 | 2026 by MZH
+  </footer>
+
+<script>
+// GANTI URL INI DENGAN URL DEPLOYMENT GOOGLE APPS SCRIPT ANDA
+const GAS_URL = "https://script.google.com/macros/s/PASTE_YOUR_SCRIPT_ID_HERE/exec";
+
+const KAB_KOTA_SULSEL = [
+  "Kota Makassar", "Kota Parepare", "Kota Palopo", "Kab. Gowa", "Kab. Takalar",
+  "Kab. Jeneponto", "Kab. Bantaeng", "Kab. Bulukumba", "Kab. Kepulauan Selayar",
+  "Kab. Sinjai", "Kab. Bone", "Kab. Soppeng", "Kab. Wajo", "Kab. Maros",
+  "Kab. Pangkajene dan Kepulauan", "Kab. Barru", "Kab. Pinrang", "Kab. Sidenreng Rappang",
+  "Kab. Enrekang", "Kab. Tana Toraja", "Kab. Toraja Utara", "Kab. Luwu",
+  "Kab. Luwu Utara", "Kab. Luwu Timur"
+];
+
+const ASPEK_INDIKATOR = [
+  {
+    aspek: "1. Pedagogik",
+    shortName: "Pedagogik",
+    items: [
+      { no: 1, kode: "PD-01", judul: "Perencanaan", desc: "Menyusun Modul Ajar berbasis Kurikulum Merdeka yang terintegrasi dengan penguatan literasi dan numerasi." },
+      { no: 2, kode: "PD-02", judul: "Pendekatan Deep Learning", desc: "Memfasilitasi pembelajaran berdiferensiasi yang berkesadaran (mindful), bermakna (meaningful), dan menggembirakan (joyful)." },
+      { no: 3, kode: "PD-03", judul: "Teknologi & AI", desc: "Memanfaatkan teknologi digital dan kecerdasan artifisial (AI) secara etis untuk menciptakan media pembelajaran interaktif." },
+      { no: 4, kode: "PD-04", judul: "Asesmen & Inklusi", desc: "Merancang asesmen diagnostik, formatif, dan sumatif berbasis HOTS serta adaptif bagi peserta didik berkebutuhan khusus (ABK)." }
+    ]
+  },
+  {
+    aspek: "2. Profesional",
+    shortName: "Profesional",
+    items: [
+      { no: 5, kode: "PR-01", judul: "Penguasaan Materi", desc: "Menguasai secara mendalam dan tepat struktur keilmuan PAI (Al-Qur'an Hadis, Akidah Akhlak, Fikih, dan SKI)." },
+      { no: 6, kode: "PR-02", judul: "Kompetensi BTQ (Syarat Klaster)", desc: "Membaca dan menulis Al-Qur'an (BTQ) secara fasih sesuai kaidah ilmu tajwid dan makharijul huruf." },
+      { no: 7, kode: "PR-03", judul: "Kontekstualisasi Ekoteologi", desc: "Mengaitkan materi ajar PAI dengan isu aktual, khususnya pelestarian lingkungan (ekoteologi) dan tantangan zaman." },
+      { no: 8, kode: "PR-04", judul: "Pengembangan Profesi (PKB)", desc: "Melakukan refleksi pembelajaran, aktif di komunitas belajar (MGMP), dan menyusun karya tulis ilmiah / PTK." }
+    ]
+  },
+  {
+    aspek: "3. Kepribadian",
+    shortName: "Kepribadian",
+    items: [
+      { no: 9, kode: "KP-01", judul: "Keteladanan (Uswatun Hasanah)", desc: "Menunjukkan konsistensi antara ucapan dan perilaku sebagai teladan akhlak mulia bagi warga sekolah." },
+      { no: 10, kode: "KP-02", judul: "Kematangan Emosi", desc: "Memiliki stabilitas emosi, kesabaran, dan kebijaksanaan dalam menyikapi dinamika psikologis serta kenakalan remaja." },
+      { no: 11, kode: "KP-03", judul: "Etos Kerja & Disiplin", desc: "Menunjukkan kedisiplinan tinggi, tanggung jawab profesional, serta keterbukaan terhadap umpan balik perbaikan." },
+      { no: 12, kode: "KP-04", judul: "Integritas & Kode Etik", desc: "Menjunjung tinggi kode etik profesi guru dan bersikap adil tanpa diskriminasi terhadap seluruh peserta didik." }
+    ]
+  },
+  {
+    aspek: "4. Sosial",
+    shortName: "Sosial",
+    items: [
+      { no: 13, kode: "SO-01", judul: "Komunikasi Efektif", desc: "Membangun komunikasi yang empatik, santun, dan efektif dengan peserta didik, rekan sejawat, orang tua, dan masyarakat." },
+      { no: 14, kode: "SO-02", judul: "Moderasi & Kearifan Lokal", desc: "Menginternalisasikan nilai moderasi beragama (toleransi, anti-kekerasan) serta kearifan lokal (Siri' na Pacce) dalam interaksi sosial." },
+      { no: 15, kode: "SO-03", judul: "Lingkungan Aman Anti-Perundungan", desc: "Menciptakan ekosistem kelas dan sekolah yang inklusif, ramah anak, serta bebas dari perundungan (bullying) dan kekerasan." },
+      { no: 16, kode: "SO-04", judul: "Literasi & Adab Digital", desc: "Membimbing peserta didik menerapkan etika bermedia sosial Islami, literasi digital kritis, serta pencegahan hoaks dan judi online." }
+    ]
+  },
+  {
+    aspek: "5. Spiritual",
+    shortName: "Spiritual",
+    items: [
+      { no: 17, kode: "SP-01", judul: "Pembiasaan Ibadah Pribadi", desc: "Menjaga konsistensi ibadah wajib dan sunah sebagai fondasi kekuatan spiritual dalam menjalankan tugas mengajar." },
+      { no: 18, kode: "SP-02", judul: "Bimbingan Praktik Ibadah", desc: "Mampu membimbing dan mengevaluasi praktik ibadah harian siswa (thaharah, salat, zikir, doa) dengan pendekatan persuasif." },
+      { no: 19, kode: "SP-03", judul: "Pendampingan Mental-Spiritual", desc: "Memiliki kepekaan dan kemampuan melakukan konseling dasar berbasis nilai Islami untuk menjaga kesehatan mental siswa." },
+      { no: 20, kode: "SP-04", judul: "Penanaman Kesalehan Ekologis & Sosial", desc: "Membiasakan siswa memaknai kepedulian sosial dan menjaga kebersihan/kelestarian alam sebagai wujud ketakwaan." }
+    ]
+  },
+  {
+    aspek: "6. Kepemimpinan (Leadership)",
+    shortName: "Kepemimpinan",
+    items: [
+      { no: 21, kode: "KM-01", judul: "Penggerak Budaya Religius", desc: "Merancang, mengelola, dan mengevaluasi program pembiasaan religius sekolah (salat berjamaah, literasi Al-Qur'an, pesantren kilat)." },
+      { no: 22, kode: "KM-02", judul: "Kolaborasi Ekosistem Sekolah", desc: "Membangun sinergi aktif dengan kepala sekolah, komite, wali kelas, dan guru mapel lain dalam menyukseskan program karakter." },
+      { no: 23, kode: "KM-03", judul: "Manajemen & Inovasi Kegiatan", desc: "Mengelola kegiatan hari besar Islam (PHBI) dan ekstrakurikuler keagamaan secara kreatif dan relevan dengan minat generasi muda." },
+      { no: 24, kode: "KM-04", judul: "Penggerak Rekan Sejawat", desc: "Menjadi inisiator praktik baik dan agen perubahan (agent of change) dalam peningkatan mutu pendidikan agama di satuan pendidikan." }
+    ]
+  }
+];
+
+const WIZARD_STEPS = [
+  { id: 0, short: "Identitas", title: "Langkah 1 dari 8: Bagian A — Identitas Peserta" },
+  { id: 1, short: "1. Pedagogik", title: "Langkah 2 dari 8: Aspek 1 — Kompetensi Pedagogik (No. 1–4)" },
+  { id: 2, short: "2. Profesional", title: "Langkah 3 dari 8: Aspek 2 — Kompetensi Profesional (No. 5–8)" },
+  { id: 3, short: "3. Kepribadian", title: "Langkah 4 dari 8: Aspek 3 — Kompetensi Kepribadian (No. 9–12)" },
+  { id: 4, short: "4. Sosial", title: "Langkah 5 dari 8: Aspek 4 — Kompetensi Sosial (No. 13–16)" },
+  { id: 5, short: "5. Spiritual", title: "Langkah 6 dari 8: Aspek 5 — Kompetensi Spiritual (No. 17–20)" },
+  { id: 6, short: "6. Pimpinan", title: "Langkah 7 dari 8: Aspek 6 — Kompetensi Kepemimpinan (No. 21–24)" },
+  { id: 7, short: "Usulan Diklat", title: "Langkah 8 dari 8: Bagian D — Usulan Diklat & Rencana Penerapan" }
+];
+
+const DAFTAR_DIKLAT = [
+  { id: "D01", nama: "Diklat Penyusunan Perangkat Ajar & Asesmen HOTS Kurikulum Merdeka" },
+  { id: "D02", nama: "Pelatihan Deep Learning dan Pemanfaatan AI dalam Pembelajaran PAI" },
+  { id: "D03", nama: "Workshop Pembelajaran Inklusif Ramah ABK" },
+  { id: "D04", nama: "Diklat Teknis Substantif Materi PAI & Tahsin Al-Qur'an" },
+  { id: "D05", nama: "Pelatihan Integrasi Ekoteologi dalam Kurikulum PAI" },
+  { id: "D06", nama: "Pelatihan Penelitian Tindakan Kelas (PTK) dan Publikasi Ilmiah" },
+  { id: "D07", nama: "Workshop Penguatan Karakter dan Psikologi Perkembangan Remaja" },
+  { id: "D08", nama: "Pelatihan Kecerdasan Emosional (EQ) dan Etika Profesi Guru" },
+  { id: "D09", nama: "Pelatihan Penguatan Moderasi Beragama dan Wawasan Kebangsaan" },
+  { id: "D10", nama: "Workshop Pencegahan Perundungan (Anti-Bullying) dan Sekolah Ramah Anak" },
+  { id: "D11", nama: "Pelatihan Literasi Digital dan Public Speaking" },
+  { id: "D12", nama: "Diklat Bimbingan Konseling Islami dan Kesehatan Mental Remaja" },
+  { id: "D13", nama: "Pelatihan Manajemen Pembinaan Kerohanian Islam (Rohis)" },
+  { id: "D14", nama: "Pelatihan Manajemen Program Keagamaan & Budaya Religius Sekolah" },
+  { id: "D15", nama: "Workshop Kepemimpinan Pembelajaran & Agen Perubahan" }
+];
+
+let currentWizardPage = 0;
+let globalMatrixData = [];
+let activeValidationRow = null;
+let currentUserSession = null;
+let chartKlasterInstance = null;
+let chartAspekInstance = null;
+
+// SISTEM NOTIFIKASI & KONFIRMASI KUSTOM
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  const colors = {
+    success: "bg-emerald-800 text-white border-emerald-600",
+    error: "bg-rose-800 text-white border-rose-600",
+    warning: "bg-amber-500 text-slate-950 border-amber-600",
+    info: "bg-slate-900 text-white border-slate-700"
+  };
+  const toast = document.createElement("div");
+  toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add("opacity-0", "translate-x-4");
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+function showConfirmDialog(message) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("confirm-modal");
+    document.getElementById("confirm-message").textContent = message;
+    modal.classList.remove("hidden");
+
+    const cleanup = (val) => {
+      modal.classList.add("hidden");
+      resolve(val);
+    };
+    document.getElementById("confirm-ok").onclick = () => cleanup(true);
+    document.getElementById("confirm-cancel").onclick = () => cleanup(false);
+  });
+}
+
+// INISIALISASI ANTARMUKA
+document.addEventListener("DOMContentLoaded", () => {
+  const selKab = document.getElementById("f-kabKota");
+  const filterKab = document.getElementById("filter-kabkota");
+  const regWilayah = document.getElementById("reg-wilayah");
+  filterKab.innerHTML = `<option value="ALL">Semua Kabupaten/Kota (24)</option>`;
+  regWilayah.innerHTML = `<option value="Provinsi Sulawesi Selatan (Semua Kab/Kota)">Provinsi Sulawesi Selatan (Semua Kab/Kota)</option>`;
+  KAB_KOTA_SULSEL.forEach(k => {
+    selKab.innerHTML += `<option value="${k}">${k}</option>`;
+    filterKab.innerHTML += `<option value="${k}">${k}</option>`;
+    regWilayah.innerHTML += `<option value="${k}">${k}</option>`;
+  });
+
+  const pillsContainer = document.getElementById("wizard-step-pills");
+  WIZARD_STEPS.forEach(st => {
+    pillsContainer.innerHTML += `
+      <button onclick="goToWizardPage(${st.id})" id="step-pill-${st.id}" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border text-center truncate transition">
+        ${st.short}
+      </button>`;
+  });
+
+  const kompWrapper = document.getElementById("kompetensi-pages-wrapper");
+  ASPEK_INDIKATOR.forEach((group, gIdx) => {
+    const pageIndex = gIdx + 1;
+    let pageHtml = `
+      <div id="wizard-page-${pageIndex}" class="wizard-page hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Halaman ${pageIndex + 1} dari 8 • Aspek Kompetensi</span>
+            <h2 class="text-lg font-bold mt-0.5">${group.aspek}</h2>
+          </div>
+          <span id="aspek-badge-${gIdx}" class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">0 / 4 Selesai</span>
+        </div>
+        <div class="divide-y divide-slate-200">`;
+
+    group.items.forEach(item => {
+      pageHtml += `
+        <div id="card-indikator-${item.no}" class="p-5 transition-colors hover:bg-slate-50/70">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1 max-w-2xl">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">${item.no}</span>
+                <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">${item.kode}</span>
+                <strong class="text-sm text-slate-900">${item.judul}</strong>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed pl-8">${item.desc}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 pl-8 md:pl-0">
+              ${[1, 2, 3, 4].map(val => `
+                <label class="cursor-pointer group">
+                  <input type="radio" name="ind_${item.kode}" value="${val}" onchange="handleScoreChange()" class="peer sr-only">
+                  <div class="w-11 h-11 rounded-xl border-2 border-slate-200 flex flex-col items-center justify-center font-extrabold text-sm text-slate-600 peer-checked:border-emerald-700 peer-checked:bg-emerald-700 peer-checked:text-white group-hover:border-emerald-400 transition">
+                    <span>${val}</span>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        </div>`;
+    });
+
+    pageHtml += `</div></div>`;
+    kompWrapper.innerHTML += pageHtml;
+  });
+
+  const navGrid = document.getElementById("number-nav-grid");
+  ASPEK_INDIKATOR.forEach((group, gIdx) => {
+    const pageIndex = gIdx + 1;
+    navGrid.innerHTML += `
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex justify-between items-center text-[11px] font-bold text-slate-700 mb-2">
+          <span>${group.aspek}</span>
+          <button onclick="goToWizardPage(${pageIndex})" class="text-emerald-700 hover:underline">Buka →</button>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          ${group.items.map(item => `
+            <button onclick="jumpToIndicator(${pageIndex}, ${item.no})" id="nav-box-${item.no}" title="${item.kode}: ${item.judul}"
+              class="h-9 rounded-lg border border-slate-300 bg-white text-slate-700 font-extrabold text-xs flex items-center justify-center transition">
+              ${item.no}
+            </button>
+          `).join("")}
+        </div>
+      </div>`;
+  });
+
+  const diklatContainer = document.getElementById("diklat-options-container");
+  DAFTAR_DIKLAT.forEach(d => {
+    diklatContainer.innerHTML += `
+      <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+        <input type="checkbox" name="usulan_diklat" value="${d.id}" onchange="limitDiklatSelection(this)" class="mt-1 rounded text-emerald-700">
+        <span class="text-xs"><strong class="text-slate-800">${d.id}.</strong> ${d.nama}</span>
+      </label>`;
+  });
+
+  updateWizardUI();
+  updateNumberNavStatus();
+  initHomeCharts();
+  refreshHomeCharts();
+});
+
+// GRAFIK REKAPITULASI DI BERANDA (CHART.JS)
+function initHomeCharts() {
+  const ctxKlaster = document.getElementById("chart-klaster").getContext("2d");
+  chartKlasterInstance = new Chart(ctxKlaster, {
+    type: "doughnut",
+    data: {
+      labels: ["Klaster Utama", "Klaster Madya", "Klaster Pratama", "Klaster Dasar"],
+      datasets: [{
+        data: [0, 0, 0, 0],
+        backgroundColor: ["#059669", "#2563eb", "#d97706", "#e11d48"],
+        borderWidth: 2,
+        borderColor: "#ffffff"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom", labels: { color: "#1e293b", boxWidth: 12, font: { size: 11, weight: "600" } } }
+      }
+    }
+  });
+
+  const ctxAspek = document.getElementById("chart-aspek").getContext("2d");
+  chartAspekInstance = new Chart(ctxAspek, {
+    type: "bar",
+    data: {
+      labels: ["Pedagogik", "Profesional", "Kepribadian", "Sosial", "Spiritual", "Kepemimpinan"],
+      datasets: [{
+        label: "Rata-Rata Nilai Aspek (0–100)",
+        data: [0, 0, 0, 0, 0, 0],
+        backgroundColor: "#065f46",
+        borderRadius: 8,
+        maxBarThickness: 42
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { color: "#334155", font: { size: 11 } } },
+        x: { ticks: { color: "#1e293b", font: { size: 11, weight: "600" } } }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+}
+
+async function refreshHomeCharts() {
+  if (!GAS_URL || GAS_URL.includes("PASTE_YOUR_SCRIPT_ID_HERE")) return;
+  try {
+    const res = await fetch(`${GAS_URL}?action=getOverview`);
+    const json = await res.json();
+    if (json.status === "success" && json.overview) {
+      const ov = json.overview;
+      if (chartKlasterInstance && ov.klaster) {
+        chartKlasterInstance.data.datasets[0].data = [
+          ov.klaster["Klaster Utama"] || 0,
+          ov.klaster["Klaster Madya"] || 0,
+          ov.klaster["Klaster Pratama"] || 0,
+          ov.klaster["Klaster Dasar"] || 0
+        ];
+        chartKlasterInstance.update();
+      }
+      if (chartAspekInstance && Array.isArray(ov.avgAspek)) {
+        chartAspekInstance.data.datasets[0].data = ov.avgAspek;
+        chartAspekInstance.update();
+      }
+    }
+  } catch (err) {
+    // Abaikan error jaringan saat memuat statistik awal beranda
+  }
+}
+
+// NAVIGASI TAB UTAMA & PROTEKSI AKSES INSTRUMEN GURU
+function handleFormNavClick() {
+  if (!currentUserSession || !currentUserSession.profile) {
+    openAuthModal("login");
+    document.getElementById("login-role").value = "Guru PAI";
+    showToast("Silakan Login atau Register sebagai Guru PAI terlebih dahulu untuk mengisi instrumen.", "warning");
+    return;
+  }
+  switchTab("form");
+}
+
+function switchTab(tab) {
+  if (tab === "form" && (!currentUserSession || !currentUserSession.profile)) {
+    openAuthModal("login");
+    document.getElementById("login-role").value = "Guru PAI";
+    showToast("Silakan Login atau Register terlebih dahulu untuk mengakses instrumen.", "warning");
+    return;
+  }
+
+  document.getElementById("view-home").classList.toggle("hidden", tab !== "home");
+  document.getElementById("view-guide").classList.toggle("hidden", tab !== "guide");
+  document.getElementById("view-form").classList.toggle("hidden", tab !== "form");
+  document.getElementById("view-matrix").classList.toggle("hidden", tab !== "matrix");
+
+  const tabs = ["home", "guide", "form", "matrix"];
+  tabs.forEach(t => {
+    const btn = document.getElementById(`tab-${t}`);
+    if (!btn) return;
+    btn.className = t === tab
+      ? "px-3.5 py-2 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 transition"
+      : "px-3.5 py-2 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition";
+  });
+
+  if (tab === "home") {
+    refreshHomeCharts();
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// NAVIGASI HALAMAN WIZARD (8 HALAMAN)
+function goToWizardPage(pageIdx) {
+  currentWizardPage = Math.max(0, Math.min(7, pageIdx));
+  updateWizardUI();
+  updateNumberNavStatus();
+  document.getElementById("view-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function nextWizardPage() {
+  if (currentWizardPage === 0) {
+    const nama = document.getElementById("f-nama").value.trim();
+    const nip = document.getElementById("f-nip").value.trim();
+    const sekolah = document.getElementById("f-sekolah").value.trim();
+    const namaPengawas = document.getElementById("f-namaPengawas").value.trim();
+    if (!nama || !nip || !sekolah || !namaPengawas) {
+      showToast("Mohon lengkapi field wajib bertanda bintang (*) pada Bagian A terlebih dahulu.", "warning");
+      return;
+    }
+  }
+  if (currentWizardPage < 7) {
+    goToWizardPage(currentWizardPage + 1);
+  }
+}
+
+function prevWizardPage() {
+  if (currentWizardPage > 0) {
+    goToWizardPage(currentWizardPage - 1);
+  }
+}
+
+function jumpToIndicator(pageIdx, indicatorNo) {
+  goToWizardPage(pageIdx);
+  setTimeout(() => {
+    const card = document.getElementById(`card-indikator-${indicatorNo}`);
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("bg-amber-50");
+      setTimeout(() => card.classList.remove("bg-amber-50"), 1200);
+    }
+  }, 100);
+}
+
+function updateWizardUI() {
+  document.querySelectorAll(".wizard-page").forEach((el, idx) => {
+    el.classList.toggle("hidden", idx !== currentWizardPage);
+  });
+
+  const stepObj = WIZARD_STEPS[currentWizardPage];
+  document.getElementById("step-label-title").textContent = stepObj.title;
+  document.getElementById("bottom-page-indicator").textContent = `Halaman ${currentWizardPage + 1} / 8`;
+
+  document.getElementById("btn-prev-page").disabled = currentWizardPage === 0;
+  document.getElementById("btn-next-page").classList.toggle("hidden", currentWizardPage === 7);
+  document.getElementById("btn-submit").classList.toggle("hidden", currentWizardPage !== 7);
+
+  WIZARD_STEPS.forEach(st => {
+    const pill = document.getElementById(`step-pill-${st.id}`);
+    if (st.id === currentWizardPage) {
+      pill.className = "py-1.5 px-2 rounded-lg text-[11px] font-extrabold border-2 border-slate-900 bg-amber-400 text-slate-950 text-center truncate transition";
+    } else {
+      pill.className = "py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-center truncate transition";
+    }
+  });
+
+  document.getElementById("shortcut-page-0").className = currentWizardPage === 0
+    ? "py-2 px-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-xs font-extrabold text-slate-900"
+    : "py-2 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50";
+  document.getElementById("shortcut-page-7").className = currentWizardPage === 7
+    ? "py-2 px-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-xs font-extrabold text-slate-900"
+    : "py-2 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50";
+}
+
+function handleScoreChange() {
+  updateNumberNavStatus();
+}
+
+function updateNumberNavStatus() {
+  let completedCount = 0;
+
+  ASPEK_INDIKATOR.forEach((group, gIdx) => {
+    const pageIndex = gIdx + 1;
+    let aspekDone = 0;
+
+    group.items.forEach(item => {
+      const checked = document.querySelector(`input[name="ind_${item.kode}"]:checked`);
+      const box = document.getElementById(`nav-box-${item.no}`);
+      const isCurrentPage = currentWizardPage === pageIndex;
+
+      if (checked) {
+        completedCount++;
+        aspekDone++;
+        box.className = `h-9 rounded-lg font-extrabold text-xs flex items-center justify-center transition bg-emerald-600 text-white shadow-xs ${isCurrentPage ? "ring-2 ring-offset-1 ring-amber-500" : ""}`;
+      } else {
+        box.className = `h-9 rounded-lg border border-slate-300 bg-white text-slate-700 font-bold text-xs flex items-center justify-center hover:bg-slate-100 transition ${isCurrentPage ? "ring-2 ring-amber-500" : ""}`;
+      }
+    });
+
+    const badge = document.getElementById(`aspek-badge-${gIdx}`);
+    if (badge) {
+      badge.textContent = `${aspekDone} / 4 Selesai`;
+      badge.className = aspekDone === 4
+        ? "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white"
+        : "px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-amber-200";
+    }
+
+    const pill = document.getElementById(`step-pill-${pageIndex}`);
+    if (pill && pageIndex !== currentWizardPage && aspekDone === 4) {
+      pill.className = "py-1.5 px-2 rounded-lg text-[11px] font-bold border border-emerald-600 bg-emerald-50 text-emerald-800 text-center truncate transition";
+    }
+  });
+
+  const pct = Math.round((completedCount / 24) * 100);
+  document.getElementById("nav-counter-badge").textContent = `${completedCount}/24`;
+  document.getElementById("step-progress-pct").textContent = `Progres Indikator: ${completedCount} / 24 (${pct}%)`;
+}
+
+// AUTENTIKASI: LOGIN, REGISTRASI & LUPA PASSWORD (4 PERAN)
+function openAuthModal(mode = "login") {
+  switchTab("matrix");
+  switchAuthPanel(mode);
+}
+
+function switchAuthPanel(mode) {
+  const isLogin = mode === "login";
+  const isRegister = mode === "register";
+  const isForgot = mode === "forgot";
+
+  document.getElementById("panel-admin-login").classList.toggle("hidden", !isLogin);
+  document.getElementById("panel-admin-register").classList.toggle("hidden", !isRegister);
+  document.getElementById("panel-admin-forgot").classList.toggle("hidden", !isForgot);
+
+  document.getElementById("auth-tab-login").className = isLogin
+    ? "py-3 text-emerald-800 border-b-2 border-emerald-700 bg-white"
+    : "py-3 text-slate-500 hover:text-slate-800";
+  document.getElementById("auth-tab-register").className = isRegister
+    ? "py-3 text-emerald-800 border-b-2 border-emerald-700 bg-white"
+    : "py-3 text-slate-500 hover:text-slate-800";
+  document.getElementById("auth-tab-forgot").className = isForgot
+    ? "py-3 text-emerald-800 border-b-2 border-emerald-700 bg-white"
+    : "py-3 text-slate-500 hover:text-slate-800";
+}
+
+async function registerAdmin() {
+  const role = document.getElementById("reg-role").value;
+  const username = document.getElementById("reg-username").value.trim().toLowerCase();
+  const nama = document.getElementById("reg-nama").value.trim();
+  const nip = document.getElementById("reg-nip").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const wilayah = document.getElementById("reg-wilayah").value;
+  const password = document.getElementById("reg-password").value;
+  const passwordConfirm = document.getElementById("reg-password-confirm").value;
+
+  if (!role || !username || !nama || !nip || !email || !password) {
+    showToast("Mohon lengkapi Peran, Username, Nama, NIP, Email, dan Password.", "warning");
+    return;
+  }
+  if (password.length < 6) {
+    showToast("Password minimal 6 karakter.", "warning");
+    return;
+  }
+  if (password !== passwordConfirm) {
+    showToast("Konfirmasi password tidak cocok.", "error");
+    return;
+  }
+
+  const btn = document.getElementById("btn-register-admin");
+  btn.disabled = true;
+  btn.textContent = "Mendaftarkan Akun...";
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "registerAdmin",
+        adminData: { role, username, nama, nip, email, wilayah, password }
+      })
+    });
+    const json = await res.json();
+    if (json.status === "success") {
+      showToast(json.message, "success");
+      document.getElementById("reg-username").value = "";
+      document.getElementById("reg-nama").value = "";
+      document.getElementById("reg-nip").value = "";
+      document.getElementById("reg-email").value = "";
+      document.getElementById("reg-password").value = "";
+      document.getElementById("reg-password-confirm").value = "";
+      document.getElementById("login-role").value = role;
+      document.getElementById("login-identifier").value = username;
+      switchAuthPanel("login");
+    } else {
+      showToast(json.message || "Registrasi gagal.", "error");
+    }
+  } catch (err) {
+    showToast("Gagal terhubung ke layanan Google Apps Script.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Daftar Akun Sekarang";
+  }
+}
+
+function applySessionUI(profile) {
+  document.getElementById("btn-header-auth").textContent = `@${profile.username} (${profile.role})`;
+  document.getElementById("btn-header-register").classList.add("hidden");
+
+  document.getElementById("form-session-role").textContent = profile.role;
+  document.getElementById("form-session-user").textContent = `${profile.nama} (@${profile.username})`;
+  document.getElementById("form-session-wilayah").textContent = `• ${profile.wilayah}`;
+
+  if (!document.getElementById("f-nama").value.trim()) {
+    document.getElementById("f-nama").value = profile.nama || "";
+  }
+  if (!document.getElementById("f-nip").value.trim()) {
+    document.getElementById("f-nip").value = profile.nip || "";
+  }
+  if (!document.getElementById("f-email").value.trim()) {
+    document.getElementById("f-email").value = profile.email || "";
+  }
+  if (KAB_KOTA_SULSEL.includes(profile.wilayah)) {
+    document.getElementById("f-kabKota").value = profile.wilayah;
+  }
+
+  document.getElementById("active-admin-role").textContent = profile.role;
+  document.getElementById("active-admin-name").textContent = `${profile.nama} (@${profile.username})`;
+  document.getElementById("active-admin-wilayah").textContent = `• ${profile.wilayah}`;
+}
+
+async function loginAdmin() {
+  const role = document.getElementById("login-role").value;
+  const identifier = document.getElementById("login-identifier").value.trim();
+  const password = document.getElementById("login-password").value;
+
+  if (!role || !identifier || !password) {
+    showToast("Pilih peran dan masukkan Username serta Password.", "warning");
+    return;
+  }
+
+  const btn = document.getElementById("btn-login-admin");
+  btn.disabled = true;
+  btn.textContent = "Memverifikasi Akun...";
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "loginAdmin", role, identifier, password })
+    });
+    const json = await res.json();
+    if (json.status !== "success") {
+      showToast(json.message || "Login gagal.", "error");
+      return;
+    }
+
+    currentUserSession = {
+      role,
+      identifier,
+      password,
+      profile: json.admin
+    };
+
+    applySessionUI(json.admin);
+
+    if (role === "Guru PAI") {
+      showToast(`Selamat datang, ${json.admin.nama}. Silakan lengkapi instrumen asesmen.`, "success");
+      switchTab("form");
+    } else {
+      await loadMatrixData();
+    }
+  } catch (err) {
+    showToast("Gagal memverifikasi login ke Google Apps Script.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Masuk ke Sistem";
+  }
+}
+
+function logoutSession() {
+  currentUserSession = null;
+  globalMatrixData = [];
+  document.getElementById("login-password").value = "";
+  document.getElementById("matrix-dashboard").classList.add("hidden");
+  document.getElementById("matrix-auth").classList.remove("hidden");
+  document.getElementById("btn-header-auth").textContent = "Login";
+  document.getElementById("btn-header-register").classList.remove("hidden");
+  switchAuthPanel("login");
+  switchTab("home");
+  showToast("Anda telah keluar dari sesi akun.", "info");
+}
+
+async function resetAdminPassword() {
+  const username = document.getElementById("fp-username").value.trim().toLowerCase();
+  const nip = document.getElementById("fp-nip").value.trim();
+  const email = document.getElementById("fp-email").value.trim();
+  const newPassword = document.getElementById("fp-new-password").value;
+  const confirmPassword = document.getElementById("fp-confirm-password").value;
+
+  if (!username || !nip || !email || !newPassword) {
+    showToast("Lengkapi Username, NIP, Email Resmi, dan Password Baru.", "warning");
+    return;
+  }
+  if (newPassword.length < 6) {
+    showToast("Password baru minimal 6 karakter.", "warning");
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    showToast("Konfirmasi password baru tidak cocok.", "error");
+    return;
+  }
+
+  const btn = document.getElementById("btn-reset-password");
+  btn.disabled = true;
+  btn.textContent = "Memproses Reset Password...";
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "resetPassword",
+        username,
+        nip,
+        email,
+        newPassword
+      })
+    });
+    const json = await res.json();
+    if (json.status === "success") {
+      showToast(json.message, "success");
+      document.getElementById("fp-username").value = "";
+      document.getElementById("fp-nip").value = "";
+      document.getElementById("fp-email").value = "";
+      document.getElementById("fp-new-password").value = "";
+      document.getElementById("fp-confirm-password").value = "";
+      document.getElementById("login-identifier").value = username;
+      document.getElementById("login-password").value = "";
+      switchAuthPanel("login");
+    } else {
+      showToast(json.message || "Reset password gagal.", "error");
+    }
+  } catch (err) {
+    showToast("Gagal terhubung ke layanan Google Apps Script.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Simpan Password Baru";
+  }
+}
+
+function limitDiklatSelection(checkbox) {
+  const checked = document.querySelectorAll('input[name="usulan_diklat"]:checked');
+  if (checked.length > 5) {
+    checkbox.checked = false;
+    showToast("Maksimal memilih 5 program pelatihan prioritas (Bagian D.1).", "warning");
+  }
+}
+
+async function submitAsesmen() {
+  const nama = document.getElementById("f-nama").value.trim();
+  const nip = document.getElementById("f-nip").value.trim();
+  const sekolah = document.getElementById("f-sekolah").value.trim();
+  const namaPengawas = document.getElementById("f-namaPengawas").value.trim();
+
+  if (!nama || !nip || !sekolah || !namaPengawas) {
+    goToWizardPage(0);
+    showToast("Mohon lengkapi field wajib bertanda bintang (*) pada Bagian A.", "error");
+    return;
+  }
+
+  let scores = {};
+  let missingItems = [];
+  let valuesArr = [];
+  ASPEK_INDIKATOR.forEach((g, gIdx) => {
+    g.items.forEach(item => {
+      const sel = document.querySelector(`input[name="ind_${item.kode}"]:checked`);
+      if (!sel) {
+        missingItems.push({ no: item.no, kode: item.kode, page: gIdx + 1 });
+      } else {
+        scores[item.kode] = Number(sel.value);
+        valuesArr.push(Number(sel.value));
+      }
+    });
+  });
+
+  if (missingItems.length > 0) {
+    const firstMissing = missingItems[0];
+    jumpToIndicator(firstMissing.page, firstMissing.no);
+    showToast(`Masih ada ${missingItems.length} nomor belum diisi (mulai No. ${firstMissing.no} / ${firstMissing.kode}).`, "error");
+    return;
+  }
+
+  const allEqual = valuesArr.every(v => v === valuesArr[0]);
+  if (allEqual) {
+    const ok = await showConfirmDialog(`Peringatan Kontrol Mutu: Seluruh 24 indikator Anda bernilai sama (${valuesArr[0]}). Apakah Anda yakin penilaian diri ini sudah objektif?`);
+    if (!ok) return;
+  }
+
+  const checkedDiklat = Array.from(document.querySelectorAll('input[name="usulan_diklat"]:checked')).map(el => el.value);
+  const usulanD1Detail = checkedDiklat.map((id, idx) => ({
+    prioritas: idx + 1,
+    id: id,
+    nama: DAFTAR_DIKLAT.find(d => d.id === id)?.nama || ""
+  }));
+
+  const formData = {
+    nama, nip,
+    nik: document.getElementById("f-nik").value.trim(),
+    ttl: document.getElementById("f-ttl").value.trim(),
+    pendidikan: document.getElementById("f-pendidikan").value.trim(),
+    statusPeg: document.getElementById("f-statusPeg").value,
+    golongan: document.getElementById("f-golongan").value.trim(),
+    nrg: document.getElementById("f-nrg").value.trim(),
+    sekolah,
+    npsn: "",
+    jenjang: document.getElementById("f-jenjang").value,
+    statusSekolah: document.getElementById("f-statusSekolah").value,
+    kabKota: document.getElementById("f-kabKota").value,
+    noWa: document.getElementById("f-noWa").value.trim(),
+    email: document.getElementById("f-email").value.trim(),
+    namaPengawas,
+    nipPengawas: document.getElementById("f-nipPengawas").value.trim(),
+    scores,
+    usulanD1Ids: checkedDiklat,
+    usulanD1Detail,
+    rencanaD3: document.getElementById("f-rencanaD3").value.trim(),
+    preferensiD4: {
+      bentuk: document.getElementById("f-prefBentuk").value,
+      waktu: document.getElementById("f-prefWaktu").value,
+      lokasi: document.getElementById("f-prefLokasi").value,
+      mentor: document.getElementById("f-mentor").value
+    }
+  };
+
+  const btn = document.getElementById("btn-submit");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan & Menghitung Matriks...";
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "submitAsesmen", data: formData })
+    });
+    const json = await res.json();
+
+    if (json.status === "success") {
+      renderResultCard(formData, json.idResponden, json.hasil);
+      refreshHomeCharts();
+      showToast("Data berhasil tersimpan ke Google Sheets!", "success");
+    } else {
+      showToast("Gagal menyimpan: " + json.message, "error");
+    }
+  } catch (err) {
+    showToast("Koneksi ke server Apps Script gagal. Periksa URL deployment.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✓ Kirim Asesmen & Lihat Hasil";
+  }
+}
+
+function renderResultCard(data, idResp, hasil) {
+  const card = document.getElementById("result-card");
+  card.classList.remove("hidden");
+  document.getElementById("res-nama").textContent = `${data.nama} (${idResp})`;
+  document.getElementById("res-meta").textContent = `NIP/NUPTK: ${data.nip} • ${data.sekolah} (${data.jenjang}) • ${data.kabKota}`;
+  document.getElementById("res-nilai").textContent = `${hasil.nilaiAkhir} / 100`;
+  document.getElementById("res-klaster").textContent = hasil.klaster;
+
+  const aspekLabels = [
+    ["Pedagogik", hasil.aspek.nPD],
+    ["Profesional", hasil.aspek.nPR],
+    ["Kepribadian", hasil.aspek.nKP],
+    ["Sosial", hasil.aspek.nSO],
+    ["Spiritual", hasil.aspek.nSP],
+    ["Kepemimpinan", hasil.aspek.nKM]
+  ];
+  document.getElementById("res-aspek-grid").innerHTML = aspekLabels.map(([lbl, val]) => `
+    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="text-slate-500">${lbl}</div>
+      <div class="text-base font-extrabold text-slate-900">${val}</div>
+    </div>
+  `).join("");
+
+  const rtlList = document.getElementById("res-rtl-list");
+  const needed = DAFTAR_DIKLAT.filter(d => hasil.matriksRow[d.id] !== "-");
+  if (needed.length === 0) {
+    rtlList.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 font-semibold">Seluruh indikator telah mencapai standar Cakap/Sangat Cakap (Skor 3–4). Direkomendasikan menjadi Duta Inovasi / Mentor Wilayah.</div>`;
+  } else {
+    rtlList.innerHTML = needed.map(d => `
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <span><strong>${d.id}:</strong> ${d.nama}</span>
+        <span class="px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-900">${hasil.matriksRow[d.id]}</span>
+      </div>
+    `).join("");
+  }
+  card.scrollIntoView({ behavior: "smooth" });
+}
+
+// ==================== LOGIKA TAB 2: MATRIKS PELATIHAN & VALIDASI ====================
+
+async function loadMatrixData() {
+  if (!currentUserSession || !currentUserSession.identifier || !currentUserSession.password) {
+    document.getElementById("matrix-dashboard").classList.add("hidden");
+    document.getElementById("matrix-auth").classList.remove("hidden");
+    showToast("Silakan login akun terlebih dahulu.", "warning");
+    return;
+  }
+
+  try {
+    const query = `action=getMatrix&role=${encodeURIComponent(currentUserSession.role)}&id=${encodeURIComponent(currentUserSession.identifier)}&password=${encodeURIComponent(currentUserSession.password)}`;
+    const res = await fetch(`${GAS_URL}?${query}`);
+    const json = await res.json();
+    if (json.status !== "success") {
+      showToast(json.message || "Gagal memuat data", "error");
+      logoutSession();
+      return;
+    }
+    globalMatrixData = json.data;
+    document.getElementById("matrix-auth").classList.add("hidden");
+    document.getElementById("matrix-dashboard").classList.remove("hidden");
+    renderFilteredMatrix();
+  } catch (err) {
+    showToast("Gagal mengambil data matriks dari server Apps Script.", "error");
+  }
+}
+
+function renderFilteredMatrix() {
+  const kab = document.getElementById("filter-kabkota").value;
+  const klaster = document.getElementById("filter-klaster").value;
+
+  const filtered = globalMatrixData.filter(row => {
+    const matchKab = kab === "ALL" || row.kabKota === kab;
+    const matchKlaster = klaster === "ALL" || row.klaster.includes(klaster);
+    return matchKab && matchKlaster;
+  });
+
+  document.getElementById("kpi-total").textContent = filtered.length;
+  document.getElementById("kpi-utama").textContent = filtered.filter(r => r.klaster.includes("Utama")).length;
+  document.getElementById("kpi-madya").textContent = filtered.filter(r => r.klaster.includes("Madya")).length;
+  document.getElementById("kpi-pratama").textContent = filtered.filter(r => r.klaster.includes("Pratama")).length;
+  document.getElementById("kpi-dasar").textContent = filtered.filter(r => r.klaster.includes("Dasar")).length;
+
+  const tnaContainer = document.getElementById("tna-summary-bars");
+  tnaContainer.innerHTML = DAFTAR_DIKLAT.map(d => {
+    const count = filtered.filter(r => r.diklat[d.id] && r.diklat[d.id] !== "-").length;
+    const pct = filtered.length > 0 ? Math.round((count / filtered.length) * 100) : 0;
+    return `
+      <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+        <div class="flex justify-between font-semibold text-slate-800 mb-1">
+          <span class="truncate pr-2" title="${d.nama}">${d.id}. ${d.nama}</span>
+          <span class="shrink-0 text-emerald-700">${count} Guru (${pct}%)</span>
+        </div>
+        <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+          <div class="bg-emerald-600 h-1.5 transition-all duration-300" style="width: ${pct}%"></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  const thead = document.getElementById("matrix-thead");
+  thead.innerHTML = `
+    <tr>
+      <th class="p-2.5 sticky-col bg-slate-900 text-white border-r border-slate-700 min-w-[200px]">Nama Guru & Sekolah</th>
+      <th class="p-2.5 border-r border-slate-700">Kab/Kota</th>
+      <th class="p-2.5 border-r border-slate-700">Nilai & Klaster</th>
+      <th class="p-2.5 border-r border-slate-700 no-print">Validasi</th>
+      ${DAFTAR_DIKLAT.map(d => `<th class="p-2 text-center border-r border-slate-700 min-w-[80px] cursor-help" title="${d.nama}">${d.id}</th>`).join("")}
+      <th class="p-2.5 text-center">Jml</th>
+    </tr>`;
+
+  const tbody = document.getElementById("matrix-tbody");
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="20" class="p-6 text-center text-slate-500">Tidak ada data guru yang sesuai dengan filter wilayah/klaster ini.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const badgeCell = (val) => {
+      if (!val || val === "-") return `<span class="text-slate-300">-</span>`;
+      if (val.includes("P1")) return `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">${val}</span>`;
+      if (val.includes("P2")) return `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">${val}</span>`;
+      return `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold text-[10px]">${val}</span>`;
+    };
+
+    return `
+      <tr class="hover:bg-slate-50">
+        <td class="p-2.5 sticky-col border-r border-slate-200">
+          <div class="font-bold text-slate-900">${r.nama}</div>
+          <div class="text-[11px] text-slate-500">${r.sekolah} (${r.jenjang})</div>
+        </td>
+        <td class="p-2.5 border-r border-slate-200 whitespace-nowrap">${r.kabKota}</td>
+        <td class="p-2.5 border-r border-slate-200 whitespace-nowrap">
+          <span class="font-extrabold text-slate-900">${r.nilaiAkhir}</span> • 
+          <span class="text-[11px] font-semibold text-emerald-800">${r.klaster.split(" (")[0]}</span>
+        </td>
+        <td class="p-2.5 border-r border-slate-200 whitespace-nowrap no-print">
+          <button onclick="openModalValidasiById('${r.id}')" class="px-2.5 py-1 rounded-lg ${r.statusValidasi === 'Tervalidasi Pengawas' ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-white'} text-[11px] font-semibold hover:opacity-90">
+            ${r.statusValidasi === "Tervalidasi Pengawas" ? "✓ Tervalidasi" : "Validasi Skor"}
+          </button>
+        </td>
+        ${DAFTAR_DIKLAT.map(d => `<td class="p-2 text-center border-r border-slate-200">${badgeCell(r.diklat[d.id])}</td>`).join("")}
+        <td class="p-2.5 text-center font-extrabold text-slate-900">${r.totalKebutuhan}</td>
+      </tr>`;
+  }).join("");
+}
+
+function openModalValidasiById(id) {
+  const row = globalMatrixData.find(item => item.id === id);
+  if (!row) return;
+  activeValidationRow = row;
+  document.getElementById("val-nama-guru").textContent = `Validasi: ${row.nama}`;
+  document.getElementById("val-info-guru").textContent = `${row.sekolah} • ${row.kabKota} • Nilai Awal: ${row.nilaiAkhir}`;
+  document.getElementById("val-catatan").value = row.catatan || "";
+  
+  const list = document.getElementById("val-indikator-list");
+  list.innerHTML = "";
+  ASPEK_INDIKATOR.forEach(g => {
+    g.items.forEach(item => {
+      const curr = row.scores[item.kode] || 1;
+      list.innerHTML += `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <span><strong>${item.no}. ${item.kode}</strong> (${item.judul}) — Mandiri: <b>${curr}</b></span>
+          <select id="val_sc_${item.kode}" class="border border-slate-300 rounded-lg px-2 py-1 font-bold bg-white">
+            ${[1,2,3,4].map(n => `<option value="${n}" ${n === curr ? "selected" : ""}>Skor ${n}</option>`).join("")}
+          </select>
+        </div>`;
+    });
+  });
+  document.getElementById("modal-validasi").classList.remove("hidden");
+}
+
+function closeModalValidasi() {
+  document.getElementById("modal-validasi").classList.add("hidden");
+}
+
+async function submitValidation() {
+  if (!activeValidationRow) return;
+  if (!currentUserSession) {
+    showToast("Sesi berakhir. Silakan login kembali.", "warning");
+    return;
+  }
+  const catatan = document.getElementById("val-catatan").value.trim();
+  
+  let validatedScores = {};
+  let diffOverOne = false;
+  ASPEK_INDIKATOR.forEach(g => {
+    g.items.forEach(item => {
+      const v = Number(document.getElementById(`val_sc_${item.kode}`).value);
+      const orig = Number(activeValidationRow.scores[item.kode] || 1);
+      if (Math.abs(v - orig) > 1) diffOverOne = true;
+      validatedScores[item.kode] = v;
+    });
+  });
+
+  if (diffOverOne && !catatan) {
+    showToast("Perubahan skor > 1 poin wajib disertai alasan singkat pada kolom catatan.", "warning");
+    return;
+  }
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "validateAsesmen",
+        role: currentUserSession.role,
+        identifier: currentUserSession.identifier,
+        password: currentUserSession.password,
+        idResponden: activeValidationRow.id,
+        validatedScores,
+        catatan
+      })
+    });
+    const json = await res.json();
+    if (json.status === "success") {
+      showToast(json.message, "success");
+      closeModalValidasi();
+      loadMatrixData();
+      refreshHomeCharts();
+    } else {
+      showToast(json.message, "error");
+    }
+  } catch (err) {
+    showToast("Gagal menyimpan validasi ke server.", "error");
+  }
+}
+
+function exportMatrixCSV() {
+  const kab = document.getElementById("filter-kabkota").value;
+  const klaster = document.getElementById("filter-klaster").value;
+  const filtered = globalMatrixData.filter(row => {
+    return (kab === "ALL" || row.kabKota === kab) && (klaster === "ALL" || row.klaster.includes(klaster));
+  });
+
+  const headers = [
+    "ID", "Nama_Guru", "NIP_NUPTK", "Sekolah", "Jenjang", "Kab_Kota",
+    "Nilai_Akhir", "Klaster", "Status_Validasi",
+    ...DAFTAR_DIKLAT.map(d => `${d.id} - ${d.nama}`),
+    "Total_Kebutuhan"
+  ];
+
+  const csvRows = [headers.map(h => `"${h}"`).join(",")];
+  filtered.forEach(r => {
+    const rowArr = [
+      r.id, r.nama, r.nip, r.sekolah, r.jenjang, r.kabKota,
+      r.nilaiAkhir, r.klaster, r.statusValidasi,
+      ...DAFTAR_DIKLAT.map(d => r.diklat[d.id] || "-"),
+      r.totalKebutuhan
+    ];
+    csvRows.push(rowArr.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  });
+
+  const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Matriks_Pelatihan_GPAI_Sulsel_${kab.replace(/\s+/g, "_")}.csv`;
+  a.click();
+  showToast("File CSV Matriks Pelatihan berhasil diunduh!", "success");
+}
+</script>
+</body>
+</html>
