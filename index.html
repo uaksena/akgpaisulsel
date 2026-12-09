@@ -14,6 +14,9 @@
       background-color: #f4f7f5; 
       color: #102a22; 
     }
+    .navy-gradient {
+      background: linear-gradient(135deg, #063825 0%, #0b583b 100%);
+    }
     .kemenag-header-gradient { 
       background: linear-gradient(125deg, #063d28 0%, #0b5a3c 55%, #114232 100%); 
     }
@@ -709,16 +712,23 @@
               <input type="email" id="reg-email" placeholder="nama@kemenag.go.id" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-800 mb-1">Wilayah Tugas (Kab./Kota) *</label>
-              <select id="reg-wilayah" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"></select>
+              <label class="block text-xs font-bold text-slate-800 mb-1">No. WhatsApp Aktif *</label>
+              <input type="text" id="reg-noWa" placeholder="0812xxxxxxxx" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">Wilayah Tugas (Kab./Kota) *</label>
+              <select id="reg-wilayah" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"></select>
+            </div>
+            <div>
               <label class="block text-xs font-bold text-slate-800 mb-1">Password Baru (Min. 6 Karakter) *</label>
               <input type="password" id="reg-password" placeholder="Buat password" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
             </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-800 mb-1">Konfirmasi Password *</label>
               <input type="password" id="reg-password-confirm" placeholder="Ulangi password" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
@@ -775,9 +785,99 @@
             <strong class="text-slate-900" id="active-admin-name">-</strong>
             <span class="text-slate-600 ml-1" id="active-admin-wilayah"></span>
           </div>
-          <button onclick="logoutSession()" class="px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs font-bold transition no-print">
-            Keluar (Logout)
-          </button>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="openSanggahanModal()" class="px-3.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100 text-xs font-bold transition">
+              Sanggahan / Tanggapan Skor
+            </button>
+            <button onclick="logoutSession()" class="px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs font-bold transition">
+              Keluar (Logout)
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL KHUSUS PERAN PENGAWAS PAI -->
+        <div id="role-workspace-pengawas" class="hidden bg-emerald-950 text-white rounded-2xl p-5 shadow-md border border-emerald-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-extrabold text-amber-300">Workspace Pengawas PAI (Validator Wilayah)</span>
+              <h3 class="text-base font-extrabold mt-0.5">Verifikasi Skor Mandiri, Cek Lisan BTQ (PR-02) &amp; Sampel QC 10%</h3>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/15">Menunggu Validasi: <strong id="pgw-stat-pending" class="text-amber-300">0</strong></span>
+              <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/15">Tervalidasi: <strong id="pgw-stat-done" class="text-emerald-300">0</strong></span>
+              <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/15">Sampel QC 10%: <strong id="pgw-stat-qc" class="text-sky-300">0</strong></span>
+            </div>
+          </div>
+          <p class="text-xs text-emerald-100 leading-relaxed">
+            Tugas utama Pengawas PAI: memeriksa kewajaran skor 1–4 pada guru binaan di wilayah tugas, mencentang verifikasi lisan BTQ (PR-02) bila skor 3–4, menandai sampel silang 10%, serta menuliskan alasan wajib bila mengubah skor &gt; 1 poin.
+          </p>
+        </div>
+
+        <!-- PANEL KHUSUS PERAN ADMIN (REKAPITULASI & TNA WILAYAH) -->
+        <div id="role-workspace-admin" class="hidden bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-700 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-extrabold text-amber-300">Workspace Admin (Pendataan, Rekapitulasi &amp; TNA)</span>
+              <h3 class="text-base font-extrabold mt-0.5">Pemantauan Respons, Rekapitulasi Matriks Diklat &amp; Ekspor Data</h3>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/15">Tingkat Validasi: <strong id="adm-stat-valpct" class="text-emerald-300">0%</strong></span>
+              <span class="px-3 py-1 rounded-lg bg-white/10 border border-white/15">Tanggapan/Sanggahan: <strong id="adm-stat-sanggahan" class="text-amber-300">0</strong></span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed">
+            Tugas utama Admin: memantau kelengkapan data per kabupaten/kota, meninjau daftar responden (Nama, NIP, Asal Sekolah, No. WhatsApp), meninjau catatan sanggahan guru, mengunduh rekapitulasi matriks kebutuhan diklat (TNA), dan menyiapkan bahan tindak lanjut pembinaan.
+          </p>
+        </div>
+
+        <!-- PANEL KHUSUS PERAN ADMIN PAIS KANWIL (SUPER ADMIN PROVINSI) -->
+        <div id="role-workspace-superadmin" class="hidden bg-gradient-to-r from-amber-950 via-slate-900 to-emerald-950 text-white rounded-2xl p-5 shadow-md border border-amber-400/50 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-extrabold text-amber-300">Workspace Admin PAIS Kanwil (Super Admin Provinsi)</span>
+              <h3 class="text-base font-extrabold mt-0.5">Rekomendasi Kegiatan Pelatihan/Diklat Dominan, Peta Mutu 24 Kab./Kota &amp; Duta Inovasi</h3>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-amber-400/20 border border-amber-300/40 text-amber-200">Calon Duta Inovasi (Utama): <strong id="sa-stat-duta" class="text-white">0</strong></span>
+              <span class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/40 text-emerald-200">Kab./Kota Terpetakan: <strong id="sa-stat-kab" class="text-white">0/24</strong></span>
+            </div>
+          </div>
+
+          <!-- REKOMENDASI KEGIATAN PELATIHAN / DIKLAT DOMINAN PER JENIS DIKLAT -->
+          <div class="bg-black/35 rounded-xl p-4 border border-amber-300/30 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Rekomendasi Kegiatan Pelatihan / Diklat Dominan Responden</div>
+                <p class="text-[11px] text-slate-200 mt-0.5">Diurutkan berdasarkan jumlah responden terbanyak per jenis diklat (kebutuhan terukur skor 1–2 &amp; usulan responden)</p>
+              </div>
+              <span id="sa-dominant-badge" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]">Top Diklat</span>
+            </div>
+            <div id="sa-dominant-diklat-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1 text-xs">
+            <div class="lg:col-span-5 bg-black/30 rounded-xl p-3.5 border border-white/10">
+              <div class="font-bold text-amber-300 mb-2">Daftar Calon Duta Inovasi (Klaster Utama ≥ 86 &amp; BTQ ≥ 3):</div>
+              <div id="sa-duta-list" class="space-y-1.5 max-h-32 overflow-y-auto text-[11px]"></div>
+            </div>
+            <div class="lg:col-span-7 bg-black/30 rounded-xl p-3.5 border border-white/10">
+              <div class="font-bold text-emerald-300 mb-2">Rekapitulasi Peta Mutu &amp; Kelengkapan Validasi per Kabupaten/Kota:</div>
+              <div class="overflow-x-auto max-h-36">
+                <table class="w-full text-[11px] text-left border-collapse">
+                  <thead class="text-amber-200 border-b border-white/15">
+                    <tr>
+                      <th class="py-1 pr-2">Kab./Kota</th>
+                      <th class="py-1 px-2 text-center">Guru</th>
+                      <th class="py-1 px-2 text-center">Valid</th>
+                      <th class="py-1 px-2 text-center">Rata-Rata</th>
+                      <th class="py-1 pl-2">Klaster Dominan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sa-kab-tbody" class="divide-y divide-white/10"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
         
         <!-- RINGKASAN KPI -->
@@ -801,6 +901,20 @@
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-xs text-rose-700 font-semibold">Klaster Dasar (Intensif)</div>
             <div id="kpi-dasar" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- 4 PILAR GERAKAN & INDIKATOR PRIORITAS (>= 30% SKOR 1-2) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-sm text-slate-900 mb-1">Indeks Gap 4 Pilar Gerakan (Skala Gap 0–2)</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Rata-rata gap indikator (maks(0, 3 − skor)) pada Pilar Mutu, Moderasi, Literasi &amp; Digitalisasi</p>
+            <div id="pilar-gap-grid" class="grid grid-cols-2 gap-3 text-xs"></div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-sm text-slate-900 mb-1">Indikator Prioritas Wilayah (≥ 30% Skor 1–2)</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Indikator dengan proporsi skor 1–2 ≥ 30% pada cakupan data aktif sebagai dasar TNA prioritas</p>
+            <div id="prioritas-indikator-list" class="space-y-1.5 text-xs max-h-48 overflow-y-auto"></div>
           </div>
         </div>
 
@@ -835,7 +949,7 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-full">
           <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h3 class="font-bold text-slate-800">Matriks Daftar Nama Guru & Jenis Pelatihan Tindak Lanjut</h3>
+              <h3 id="matrix-table-title" class="font-bold text-slate-800">Matriks Daftar Nama Guru &amp; Jenis Pelatihan Tindak Lanjut</h3>
               <p class="text-xs text-slate-500 mt-0.5">
                 Keterangan sel: <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">P1 (Skor 1)</span> = Prioritas I | 
                 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">P2 (Skor 2)</span> = Prioritas II | 
@@ -864,13 +978,50 @@
             <button onclick="closeModalValidasi()" class="text-slate-400 hover:text-slate-700 font-bold text-lg p-1">✕</button>
           </div>
           <div id="val-indikator-list" class="space-y-2 text-xs"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="val-cek-btq" class="rounded text-emerald-700">
+              <span>Pengecekan lisan singkat BTQ (PR-02) dilakukan</span>
+            </label>
+            <label class="flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="val-sample-qc" class="rounded text-emerald-700">
+              <span>Tandai sampel pemeriksaan silang (QC 10%)</span>
+            </label>
+          </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Validasi / Alasan Perubahan Skor / Verifikasi Lisan BTQ (PR-02):</label>
             <textarea id="val-catatan" rows="2" class="w-full border border-slate-300 rounded-xl p-2 text-xs" placeholder="Wajib diisi jika selisih skor > 1 poin atau catatan cek bacaan Al-Qur'an..."></textarea>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button onclick="closeModalValidasi()" class="px-4 py-2 rounded-xl border text-xs font-semibold hover:bg-slate-50">Batal</button>
-            <button onclick="submitValidation()" class="px-5 py-2 rounded-xl navy-gradient text-white text-xs font-bold">Simpan & Kunci Validasi</button>
+            <button onclick="submitValidation()" class="px-5 py-2 rounded-xl navy-gradient text-white text-xs font-bold">Simpan &amp; Kunci Validasi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL SANGGAHAN / TANGGAPAN GURU TERHADAP SKOR AKHIR -->
+      <div id="modal-sanggahan" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-900">Tanggapan / Klarifikasi Skor Akhir</h3>
+              <p class="text-xs text-slate-500">Ajukan tanggapan atas hasil validasi skor akhir Anda sesuai ketentuan etika asesmen.</p>
+            </div>
+            <button onclick="closeSanggahanModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg p-1">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ID Responden (Contoh: AKG-123456) *</label>
+              <input type="text" id="sg-id-responden" placeholder="Masukkan ID Responden Anda" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Uraian Tanggapan / Klarifikasi *</label>
+              <textarea id="sg-catatan" rows="3" placeholder="Jelaskan poin indikator atau klarifikasi yang ingin disampaikan..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeSanggahanModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold hover:bg-slate-50">Batal</button>
+            <button onclick="submitSanggahan()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Kirim Tanggapan</button>
           </div>
         </div>
       </div>
@@ -1392,12 +1543,13 @@ async function registerAdmin() {
   const nama = document.getElementById("reg-nama").value.trim();
   const nip = document.getElementById("reg-nip").value.trim();
   const email = document.getElementById("reg-email").value.trim();
+  const noWa = document.getElementById("reg-noWa").value.trim();
   const wilayah = document.getElementById("reg-wilayah").value;
   const password = document.getElementById("reg-password").value;
   const passwordConfirm = document.getElementById("reg-password-confirm").value;
 
-  if (!role || !username || !nama || !nip || !email || !password) {
-    showToast("Mohon lengkapi Peran, Username, Nama, NIP, Email, dan Password.", "warning");
+  if (!role || !username || !nama || !nip || !email || !noWa || !password) {
+    showToast("Mohon lengkapi Peran, Username, Nama, NIP, Email, No. WhatsApp Aktif, dan Password.", "warning");
     return;
   }
   if (password.length < 6) {
@@ -1418,7 +1570,7 @@ async function registerAdmin() {
       method: "POST",
       body: JSON.stringify({
         action: "registerAdmin",
-        adminData: { role, username, nama, nip, email, wilayah, password }
+        adminData: { role, username, nama, nip, email, noWa, wilayah, password }
       })
     });
     const json = await res.json();
@@ -1428,6 +1580,7 @@ async function registerAdmin() {
       document.getElementById("reg-nama").value = "";
       document.getElementById("reg-nip").value = "";
       document.getElementById("reg-email").value = "";
+      document.getElementById("reg-noWa").value = "";
       document.getElementById("reg-password").value = "";
       document.getElementById("reg-password-confirm").value = "";
       document.getElementById("login-role").value = role;
@@ -1461,13 +1614,41 @@ function applySessionUI(profile) {
   if (!document.getElementById("f-email").value.trim()) {
     document.getElementById("f-email").value = profile.email || "";
   }
+  if (!document.getElementById("f-noWa").value.trim()) {
+    document.getElementById("f-noWa").value = profile.noWa || "";
+  }
+
+  const filterKab = document.getElementById("filter-kabkota");
   if (KAB_KOTA_SULSEL.includes(profile.wilayah)) {
     document.getElementById("f-kabKota").value = profile.wilayah;
+    if (profile.role === "Pengawas PAI") {
+      filterKab.innerHTML = `<option value="${profile.wilayah}">${profile.wilayah}</option>`;
+      filterKab.value = profile.wilayah;
+    } else {
+      filterKab.innerHTML = `<option value="ALL">Semua Kabupaten/Kota (24)</option>` +
+        KAB_KOTA_SULSEL.map(k => `<option value="${k}">${k}</option>`).join("");
+    }
+  } else {
+    filterKab.innerHTML = `<option value="ALL">Semua Kabupaten/Kota (24)</option>` +
+      KAB_KOTA_SULSEL.map(k => `<option value="${k}">${k}</option>`).join("");
   }
 
   document.getElementById("active-admin-role").textContent = profile.role;
   document.getElementById("active-admin-name").textContent = `${profile.nama} (@${profile.username})`;
   document.getElementById("active-admin-wilayah").textContent = `• ${profile.wilayah}`;
+
+  document.getElementById("role-workspace-pengawas").classList.toggle("hidden", profile.role !== "Pengawas PAI");
+  document.getElementById("role-workspace-admin").classList.toggle("hidden", profile.role !== "Admin");
+  document.getElementById("role-workspace-superadmin").classList.toggle("hidden", profile.role !== "Admin PAIS Kanwil");
+
+  const tableTitle = document.getElementById("matrix-table-title");
+  if (profile.role === "Pengawas PAI") {
+    tableTitle.textContent = `Antrean Validasi & Matriks Binaaan — ${profile.wilayah}`;
+  } else if (profile.role === "Admin") {
+    tableTitle.textContent = "Matriks Jenis Pelatihan & Data Responden (Nama, NIP, Asal Sekolah, No. WhatsApp)";
+  } else if (profile.role === "Admin PAIS Kanwil") {
+    tableTitle.textContent = "Matriks Super Admin Provinsi — Pemetaan Kompetensi, Validasi & TNA 24 Kab./Kota";
+  }
 }
 
 async function loginAdmin() {
@@ -1767,6 +1948,8 @@ async function loadMatrixData() {
 function renderFilteredMatrix() {
   const kab = document.getElementById("filter-kabkota").value;
   const klaster = document.getElementById("filter-klaster").value;
+  const role = (currentUserSession && currentUserSession.role) || "Admin";
+  const canValidate = role === "Pengawas PAI" || role === "Admin PAIS Kanwil";
 
   const filtered = globalMatrixData.filter(row => {
     const matchKab = kab === "ALL" || row.kabKota === kab;
@@ -1780,9 +1963,12 @@ function renderFilteredMatrix() {
   document.getElementById("kpi-pratama").textContent = filtered.filter(r => r.klaster.includes("Pratama")).length;
   document.getElementById("kpi-dasar").textContent = filtered.filter(r => r.klaster.includes("Dasar")).length;
 
+  renderRoleSpecificPanels(filtered, role);
+  renderPilarAndPrioritas(filtered);
+
   const tnaContainer = document.getElementById("tna-summary-bars");
   tnaContainer.innerHTML = DAFTAR_DIKLAT.map(d => {
-    const count = filtered.filter(r => r.diklat[d.id] && r.diklat[d.id] !== "-").length;
+    const count = filtered.filter(r => r.diklat && r.diklat[d.id] && r.diklat[d.id] !== "-").length;
     const pct = filtered.length > 0 ? Math.round((count / filtered.length) * 100) : 0;
     return `
       <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50">
@@ -1791,56 +1977,177 @@ function renderFilteredMatrix() {
           <span class="shrink-0 text-emerald-700">${count} Guru (${pct}%)</span>
         </div>
         <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-          <div class="bg-emerald-600 h-1.5 transition-all duration-300" style="width: ${pct}%"></div>
+          <div class="bg-emerald-600 h-1.5" style="width: ${pct}%"></div>
         </div>
       </div>`;
   }).join("");
 
   const thead = document.getElementById("matrix-thead");
+  const isAdminView = role === "Admin";
   thead.innerHTML = `
     <tr>
-      <th class="p-2.5 sticky-col bg-slate-900 text-white border-r border-slate-700 min-w-[200px]">Nama Guru & Sekolah</th>
-      <th class="p-2.5 border-r border-slate-700">Kab/Kota</th>
-      <th class="p-2.5 border-r border-slate-700">Nilai & Klaster</th>
-      <th class="p-2.5 border-r border-slate-700 no-print">Validasi</th>
-      ${DAFTAR_DIKLAT.map(d => `<th class="p-2 text-center border-r border-slate-700 min-w-[80px] cursor-help" title="${d.nama}">${d.id}</th>`).join("")}
+      <th class="p-2.5 sticky-col bg-slate-900 text-white border-r border-slate-700 min-w-[190px]">Nama Responden</th>
+      <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">NIP / NUPTK</th>
+      <th class="p-2.5 border-r border-slate-700 min-w-[160px]">Asal Sekolah</th>
+      <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">No. WhatsApp</th>
+      ${!isAdminView ? `<th class="p-2.5 border-r border-slate-700">Kab/Kota</th>` : ""}
+      <th class="p-2.5 border-r border-slate-700 whitespace-nowrap">Nilai &amp; Klaster</th>
+      <th class="p-2.5 border-r border-slate-700 no-print">${canValidate ? "Validasi" : "Status"}</th>
+      ${DAFTAR_DIKLAT.map(d => `<th class="p-2 text-center border-r border-slate-700 min-w-[75px]" title="${d.nama}">${d.id}</th>`).join("")}
       <th class="p-2.5 text-center">Jml</th>
     </tr>`;
 
   const tbody = document.getElementById("matrix-tbody");
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="20" class="p-6 text-center text-slate-500">Tidak ada data guru yang sesuai dengan filter wilayah/klaster ini.</td></tr>`;
-    return;
-  }
-
   tbody.innerHTML = filtered.map(r => {
-    const badgeCell = (val) => {
+    const badgeBadge = (val) => {
       if (!val || val === "-") return `<span class="text-slate-300">-</span>`;
-      if (val.includes("P1")) return `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">${val}</span>`;
-      if (val.includes("P2")) return `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">${val}</span>`;
-      return `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold text-[10px]">${val}</span>`;
+      if (val.includes("P1")) return `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">${val}</span>`;
+      if (val.includes("P2")) return `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">${val}</span>`;
+      return `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold text-[10px]">${val}</span>`;
     };
+
+    const safeId = String(r.id || "").replace(/'/g, "\\'");
+    const isDone = r.statusValidasi === "Tervalidasi Pengawas";
+    const actionCell = canValidate
+      ? `<button onclick="openModalValidasiById('${safeId}')" class="px-2.5 py-1 rounded ${isDone ? "bg-emerald-700 hover:bg-emerald-800" : "bg-slate-800 hover:bg-emerald-700"} text-white text-[11px] font-semibold">
+          ${isDone ? "✓ Tervalidasi" : "Validasi Skor"}
+        </button>`
+      : `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${isDone ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${isDone ? "Tervalidasi" : "Menunggu Validasi"}</span>`;
 
     return `
       <tr class="hover:bg-slate-50">
-        <td class="p-2.5 sticky-col border-r border-slate-200">
-          <div class="font-bold text-slate-900">${r.nama}</div>
-          <div class="text-[11px] text-slate-500">${r.sekolah} (${r.jenjang})</div>
+        <td class="p-2.5 sticky-col border-r border-slate-200 font-bold text-slate-900">${r.nama}</td>
+        <td class="p-2.5 border-r border-slate-200 whitespace-nowrap font-mono text-[11px] text-slate-700">${r.nip || "-"}</td>
+        <td class="p-2.5 border-r border-slate-200">
+          <div class="font-semibold text-slate-800">${r.sekolah || "-"}</div>
+          <div class="text-[10px] text-slate-500">${r.jenjang || ""} • ${r.kabKota || ""}</div>
         </td>
-        <td class="p-2.5 border-r border-slate-200 whitespace-nowrap">${r.kabKota}</td>
+        <td class="p-2.5 border-r border-slate-200 whitespace-nowrap font-semibold text-emerald-800">${r.noWa || "-"}</td>
+        ${!isAdminView ? `<td class="p-2.5 border-r border-slate-200 whitespace-nowrap">${r.kabKota}</td>` : ""}
         <td class="p-2.5 border-r border-slate-200 whitespace-nowrap">
           <span class="font-extrabold text-slate-900">${r.nilaiAkhir}</span> • 
-          <span class="text-[11px] font-semibold text-emerald-800">${r.klaster.split(" (")[0]}</span>
+          <span class="text-[11px] font-semibold text-emerald-800">${String(r.klaster || "").split(" (")[0]}</span>
         </td>
         <td class="p-2.5 border-r border-slate-200 whitespace-nowrap no-print">
-          <button onclick="openModalValidasiById('${r.id}')" class="px-2.5 py-1 rounded-lg ${r.statusValidasi === 'Tervalidasi Pengawas' ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-white'} text-[11px] font-semibold hover:opacity-90">
-            ${r.statusValidasi === "Tervalidasi Pengawas" ? "✓ Tervalidasi" : "Validasi Skor"}
-          </button>
+          ${actionCell}
         </td>
-        ${DAFTAR_DIKLAT.map(d => `<td class="p-2 text-center border-r border-slate-200">${badgeCell(r.diklat[d.id])}</td>`).join("")}
+        ${DAFTAR_DIKLAT.map(d => `<td class="p-2 text-center border-r border-slate-200">${badgeBadge(r.diklat && r.diklat[d.id])}</td>`).join("")}
         <td class="p-2.5 text-center font-extrabold text-slate-900">${r.totalKebutuhan}</td>
       </tr>`;
   }).join("");
+}
+
+function renderRoleSpecificPanels(rows, role) {
+  if (role === "Pengawas PAI") {
+    const pending = rows.filter(r => r.statusValidasi !== "Tervalidasi Pengawas").length;
+    const done = rows.filter(r => r.statusValidasi === "Tervalidasi Pengawas").length;
+    const qc = rows.filter(r => r.sampleQc === "Ya").length;
+    document.getElementById("pgw-stat-pending").textContent = pending;
+    document.getElementById("pgw-stat-done").textContent = done;
+    document.getElementById("pgw-stat-qc").textContent = qc;
+  } else if (role === "Admin") {
+    const done = rows.filter(r => r.statusValidasi === "Tervalidasi Pengawas").length;
+    const valPct = rows.length > 0 ? Math.round((done / rows.length) * 100) : 0;
+    const sanggahanCount = rows.filter(r => r.sanggahan && String(r.sanggahan).trim() !== "").length;
+    document.getElementById("adm-stat-valpct").textContent = `${valPct}%`;
+    document.getElementById("adm-stat-sanggahan").textContent = sanggahanCount;
+  } else if (role === "Admin PAIS Kanwil") {
+    const dutaList = rows.filter(r => String(r.klaster || "").includes("Utama"));
+    document.getElementById("sa-stat-duta").textContent = dutaList.length;
+
+    const activeKabSet = new Set(rows.map(r => r.kabKota).filter(Boolean));
+    document.getElementById("sa-stat-kab").textContent = `${activeKabSet.size}/24`;
+
+    // Rekomendasi Kegiatan Pelatihan / Diklat Dominan Responden beserta jumlah responden per jenis diklat
+    const diklatRanking = DAFTAR_DIKLAT.map(d => {
+      const count = rows.filter(r => r.diklat && r.diklat[d.id] && r.diklat[d.id] !== "-").length;
+      const pct = rows.length > 0 ? Math.round((count / rows.length) * 100) : 0;
+      return { id: d.id, nama: d.nama, count, pct };
+    }).sort((a, b) => b.count - a.count);
+
+    const domEl = document.getElementById("sa-dominant-diklat-list");
+    const domBadge = document.getElementById("sa-dominant-badge");
+    if (rows.length === 0 || diklatRanking.every(item => item.count === 0)) {
+      domBadge.textContent = "Menunggu Data";
+      domEl.innerHTML = `<div class="col-span-full text-slate-300">Belum ada data kebutuhan pelatihan responden untuk dianalisis.</div>`;
+    } else {
+      const topDiklat = diklatRanking[0];
+      domBadge.textContent = `Dominan: ${topDiklat.id} (${topDiklat.count} Responden)`;
+      domEl.innerHTML = diklatRanking.slice(0, 6).map((item, idx) => {
+        const isTop = idx === 0;
+        return `
+          <div class="p-3 rounded-xl border ${isTop ? "bg-amber-400/15 border-amber-300/60" : "bg-white/5 border-white/10"} flex flex-col justify-between gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isTop ? "bg-amber-400 text-slate-950" : "bg-emerald-500/20 text-emerald-200"}">
+                ${isTop ? "★ DOMINAN #" + (idx + 1) : "Peringkat #" + (idx + 1)} • ${item.id}
+              </span>
+              <span class="text-xs font-extrabold text-amber-300 shrink-0">${item.count} Responden (${item.pct}%)</span>
+            </div>
+            <div class="font-bold text-white leading-snug">${item.nama}</div>
+          </div>`;
+      }).join("");
+    }
+  }
+}
+
+function renderPilarAndPrioritas(rows) {
+  const pilarDef = [
+    { nama: "Mutu", codes: ["PD-02", "PD-04", "PR-01", "KP-01", "KP-03", "KP-04", "SO-01", "KM-02", "KM-03", "KM-04"] },
+    { nama: "Moderasi", codes: ["PR-03", "KP-02", "SO-02", "SO-03", "SP-01", "SP-02", "SP-03", "SP-04", "KM-01"] },
+    { nama: "Literasi", codes: ["PD-01", "PR-02", "PR-04"] },
+    { nama: "Digitalisasi", codes: ["PD-03", "SO-04"] }
+  ];
+
+  const pilarGrid = document.getElementById("pilar-gap-grid");
+  pilarGrid.innerHTML = pilarDef.map(p => {
+    if (rows.length === 0) {
+      return `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><div class="font-bold text-slate-800">${p.nama}</div><div class="text-slate-500 mt-1">Gap: 0.00 / 2.00</div></div>`;
+    }
+    let gapSum = 0;
+    let totalCells = 0;
+    rows.forEach(r => {
+      p.codes.forEach(c => {
+        const sc = Number((r.scores && r.scores[c]) || 1);
+        gapSum += Math.max(0, 3 - sc);
+        totalCells++;
+      });
+    });
+    const avgGap = totalCells > 0 ? (gapSum / totalCells).toFixed(2) : "0.00";
+    return `
+      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+        <div class="flex justify-between items-center font-bold text-slate-800">
+          <span>Pilar ${p.nama}</span>
+          <span class="text-emerald-800">${avgGap}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-0.5">${p.codes.length} indikator • Skala gap 0–2</div>
+      </div>`;
+  }).join("");
+
+  const prioList = document.getElementById("prioritas-indikator-list");
+  if (rows.length === 0) {
+    prioList.innerHTML = `<div class="text-slate-500 p-2">Belum ada data pada filter saat ini.</div>`;
+    return;
+  }
+
+  const allItems = [];
+  ASPEK_INDIKATOR.forEach(g => g.items.forEach(it => allItems.push(it)));
+
+  const priorities = allItems.map(it => {
+    const lowCount = rows.filter(r => Number((r.scores && r.scores[it.kode]) || 1) <= 2).length;
+    const pct = Math.round((lowCount / rows.length) * 100);
+    return { ...it, lowCount, pct };
+  }).filter(item => item.pct >= 30).sort((a, b) => b.pct - a.pct);
+
+  if (priorities.length === 0) {
+    prioList.innerHTML = `<div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-900 font-semibold">Tidak ada indikator yang mencapai ambang prioritas ≥ 30% berskor 1–2 pada cakupan ini.</div>`;
+  } else {
+    prioList.innerHTML = priorities.map(pr => `
+      <div class="flex items-center justify-between p-2 rounded-xl bg-rose-50/70 border border-rose-200">
+        <span class="truncate pr-2"><strong>${pr.kode}</strong> — ${pr.judul}</span>
+        <span class="shrink-0 px-2 py-0.5 rounded bg-rose-700 text-white font-bold text-[10px]">${pr.pct}% (${pr.lowCount}/${rows.length})</span>
+      </div>
+    `).join("");
+  }
 }
 
 function openModalValidasiById(id) {
@@ -1850,6 +2157,8 @@ function openModalValidasiById(id) {
   document.getElementById("val-nama-guru").textContent = `Validasi: ${row.nama}`;
   document.getElementById("val-info-guru").textContent = `${row.sekolah} • ${row.kabKota} • Nilai Awal: ${row.nilaiAkhir}`;
   document.getElementById("val-catatan").value = row.catatan || "";
+  document.getElementById("val-cek-btq").checked = row.cekBtq === "Ya";
+  document.getElementById("val-sample-qc").checked = row.sampleQc === "Ya";
   
   const list = document.getElementById("val-indikator-list");
   list.innerHTML = "";
@@ -1906,7 +2215,9 @@ async function submitValidation() {
         password: currentUserSession.password,
         idResponden: activeValidationRow.id,
         validatedScores,
-        catatan
+        catatan,
+        cekBtq: document.getElementById("val-cek-btq").checked ? "Ya" : "Tidak",
+        sampleQc: document.getElementById("val-sample-qc").checked ? "Ya" : "Tidak"
       })
     });
     const json = await res.json();
@@ -1923,6 +2234,47 @@ async function submitValidation() {
   }
 }
 
+function openSanggahanModal() {
+  document.getElementById("modal-sanggahan").classList.remove("hidden");
+}
+
+function closeSanggahanModal() {
+  document.getElementById("modal-sanggahan").classList.add("hidden");
+}
+
+async function submitSanggahan() {
+  const idResponden = document.getElementById("sg-id-responden").value.trim();
+  const catatanSanggahan = document.getElementById("sg-catatan").value.trim();
+  if (!idResponden || !catatanSanggahan) {
+    showToast("Isi ID Responden dan uraian tanggapan terlebih dahulu.", "warning");
+    return;
+  }
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "submitSanggahan",
+        idResponden,
+        catatanSanggahan
+      })
+    });
+    const json = await res.json();
+    if (json.status === "success") {
+      showToast(json.message, "success");
+      document.getElementById("sg-id-responden").value = "";
+      document.getElementById("sg-catatan").value = "";
+      closeSanggahanModal();
+      if (currentUserSession && currentUserSession.role !== "Guru PAI") {
+        loadMatrixData();
+      }
+    } else {
+      showToast(json.message || "Gagal mengirim tanggapan.", "error");
+    }
+  } catch (err) {
+    showToast("Gagal terhubung ke server Apps Script.", "error");
+  }
+}
+
 function exportMatrixCSV() {
   const kab = document.getElementById("filter-kabkota").value;
   const klaster = document.getElementById("filter-klaster").value;
@@ -1931,7 +2283,7 @@ function exportMatrixCSV() {
   });
 
   const headers = [
-    "ID", "Nama_Guru", "NIP_NUPTK", "Sekolah", "Jenjang", "Kab_Kota",
+    "ID", "Nama_Responden", "NIP_NUPTK", "Asal_Sekolah", "Jenjang", "No_WhatsApp", "Kab_Kota",
     "Nilai_Akhir", "Klaster", "Status_Validasi",
     ...DAFTAR_DIKLAT.map(d => `${d.id} - ${d.nama}`),
     "Total_Kebutuhan"
@@ -1940,7 +2292,7 @@ function exportMatrixCSV() {
   const csvRows = [headers.map(h => `"${h}"`).join(",")];
   filtered.forEach(r => {
     const rowArr = [
-      r.id, r.nama, r.nip, r.sekolah, r.jenjang, r.kabKota,
+      r.id, r.nama, r.nip, r.sekolah, r.jenjang, r.noWa || "", r.kabKota,
       r.nilaiAkhir, r.klaster, r.statusValidasi,
       ...DAFTAR_DIKLAT.map(d => r.diklat[d.id] || "-"),
       r.totalKebutuhan
